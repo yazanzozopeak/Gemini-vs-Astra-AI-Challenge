@@ -1,0 +1,167 @@
+{
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 687
+  },
+  "buttons": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Lights: ON",
+    "Doors: Open",
+    "Auto Rotate: OFF",
+    "Exterior View",
+    "Driver's View"
+  ],
+  "button_boxes": [
+    {
+      "label": "Rosso Corsa",
+      "rect": {
+        "x": 127.26249694824219,
+        "y": 696.2000122070312,
+        "width": 27.600006103515625,
+        "height": 27.5999755859375,
+        "top": 696.2000122070312,
+        "right": 154.8625030517578,
+        "bottom": 723.7999877929688,
+        "left": 127.26249694824219
+      }
+    },
+    {
+      "label": "Solaris Orange",
+      "rect": {
+        "x": 161.0625,
+        "y": 698,
+        "width": 24,
+        "height": 24,
+        "top": 698,
+        "right": 185.0625,
+        "bottom": 722,
+        "left": 161.0625
+      }
+    },
+    {
+      "label": "Cobalt Blue",
+      "rect": {
+        "x": 193.0625,
+        "y": 698,
+        "width": 24,
+        "height": 24,
+        "top": 698,
+        "right": 217.0625,
+        "bottom": 722,
+        "left": 193.0625
+      }
+    },
+    {
+      "label": "Liquid Silver",
+      "rect": {
+        "x": 225.0625,
+        "y": 698,
+        "width": 24,
+        "height": 24,
+        "top": 698,
+        "right": 249.0625,
+        "bottom": 722,
+        "left": 225.0625
+      }
+    },
+    {
+      "label": "Emerald Racing",
+      "rect": {
+        "x": 257.0625,
+        "y": 698,
+        "width": 24,
+        "height": 24,
+        "top": 698,
+        "right": 281.0625,
+        "bottom": 722,
+        "left": 257.0625
+      }
+    },
+    {
+      "label": "Stealth Graphite",
+      "rect": {
+        "x": 289.0625,
+        "y": 698,
+        "width": 24,
+        "height": 24,
+        "top": 698,
+        "right": 313.0625,
+        "bottom": 722,
+        "left": 289.0625
+      }
+    },
+    {
+      "label": "Lights: ON",
+      "rect": {
+        "x": 137.296875,
+        "y": 732,
+        "width": 85.859375,
+        "height": 28,
+        "top": 732,
+        "right": 223.15625,
+        "bottom": 760,
+        "left": 137.296875
+      }
+    },
+    {
+      "label": "Doors: Open",
+      "rect": {
+        "x": 231.15625,
+        "y": 732,
+        "width": 97.25,
+        "height": 28,
+        "top": 732,
+        "right": 328.40625,
+        "bottom": 760,
+        "left": 231.15625
+      }
+    },
+    {
+      "label": "Auto Rotate: OFF",
+      "rect": {
+        "x": 132.34375,
+        "y": 768,
+        "width": 125.3125,
+        "height": 28,
+        "top": 768,
+        "right": 257.65625,
+        "bottom": 796,
+        "left": 132.34375
+      }
+    },
+    {
+      "label": "Exterior View",
+      "rect": {
+        "x": 123.265625,
+        "y": 806,
+        "width": 101.265625,
+        "height": 28,
+        "top": 806,
+        "right": 224.53125,
+        "bottom": 834,
+        "left": 123.265625
+      }
+    },
+    {
+      "label": "Driver's View",
+      "rect": {
+        "x": 232.53125,
+        "y": 806,
+        "width": 100.171875,
+        "height": 28,
+        "top": 806,
+        "right": 332.703125,
+        "bottom": 834,
+        "left": 232.53125
+      }
+    }
+  ],
+  "errors": []
+}

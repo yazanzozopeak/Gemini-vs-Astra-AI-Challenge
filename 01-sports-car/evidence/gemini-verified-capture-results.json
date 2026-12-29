@@ -1,0 +1,681 @@
+{
+  "frame_count": 413,
+  "distinct_frame_hashes": 360,
+  "width": 1920,
+  "height": 1080,
+  "fps_output": 30,
+  "duration_seconds": 13.766666666666667,
+  "capture_segment_seconds": 1040.403,
+  "frame_timestamp_span_seconds": 1107.739,
+  "segments": [
+    {
+      "label": "initial_front",
+      "start_frame": 0,
+      "end_frame": 11,
+      "capture_seconds": 11.655,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "headlights_off",
+      "start_frame": 12,
+      "end_frame": 19,
+      "capture_seconds": 7.878,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: OFF",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "headlights_on",
+      "start_frame": 20,
+      "end_frame": 27,
+      "capture_seconds": 7.992,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "zoom_out",
+      "start_frame": 28,
+      "end_frame": 39,
+      "capture_seconds": 12.658,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "zoom_in",
+      "start_frame": 40,
+      "end_frame": 51,
+      "capture_seconds": 12.561,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "safe_orbit_framing",
+      "start_frame": 52,
+      "end_frame": 57,
+      "capture_seconds": 7.727,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "orbit_to_rear",
+      "start_frame": 58,
+      "end_frame": 109,
+      "capture_seconds": 314.494,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "rear_lights_on",
+      "start_frame": 110,
+      "end_frame": 117,
+      "capture_seconds": 7.194,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "rear_lights_off",
+      "start_frame": 118,
+      "end_frame": 125,
+      "capture_seconds": 8.339,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: OFF",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "rear_lights_restored",
+      "start_frame": 126,
+      "end_frame": 129,
+      "capture_seconds": 3.226,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "orbit_other_side",
+      "start_frame": 130,
+      "end_frame": 197,
+      "capture_seconds": 412.203,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "orbit_end",
+      "start_frame": 198,
+      "end_frame": 202,
+      "capture_seconds": 4.402,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "exterior_reset",
+      "start_frame": 203,
+      "end_frame": 220,
+      "capture_seconds": 15.85,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "paint_Rosso Corsa",
+      "start_frame": 221,
+      "end_frame": 228,
+      "capture_seconds": 6.617,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "paint_Solaris Orange",
+      "start_frame": 229,
+      "end_frame": 236,
+      "capture_seconds": 6.025,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "paint_Cobalt Blue",
+      "start_frame": 237,
+      "end_frame": 244,
+      "capture_seconds": 6.497,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "paint_Liquid Silver",
+      "start_frame": 245,
+      "end_frame": 252,
+      "capture_seconds": 6.704,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "paint_Emerald Racing",
+      "start_frame": 253,
+      "end_frame": 260,
+      "capture_seconds": 7.48,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "paint_Stealth Graphite",
+      "start_frame": 261,
+      "end_frame": 268,
+      "capture_seconds": 7.748,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "blue_return",
+      "start_frame": 269,
+      "end_frame": 274,
+      "capture_seconds": 7.14,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "doors_open",
+      "start_frame": 275,
+      "end_frame": 298,
+      "capture_seconds": 26.943,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Open",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "automatic_rotation",
+      "start_frame": 299,
+      "end_frame": 330,
+      "capture_seconds": 31.587,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Open",
+        "Auto Rotate: ON",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "rotation_stopped",
+      "start_frame": 331,
+      "end_frame": 335,
+      "capture_seconds": 5.369,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Open",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "doors_closed",
+      "start_frame": 336,
+      "end_frame": 357,
+      "capture_seconds": 21.678,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "drivers_view",
+      "start_frame": 358,
+      "end_frame": 387,
+      "capture_seconds": 50.191,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    },
+    {
+      "label": "final_exterior_reset",
+      "start_frame": 388,
+      "end_frame": 412,
+      "capture_seconds": 30.245,
+      "button_texts": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Lights: ON",
+        "Doors: Closed",
+        "Auto Rotate: OFF",
+        "Exterior View",
+        "Driver's View"
+      ]
+    }
+  ],
+  "errors_desktop": [],
+  "network_requests": [
+    "http://127.0.0.1:34511/car.html",
+    "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+    "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/environments/RoomEnvironment.js"
+  ],
+  "mobile": {
+    "viewport": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 687
+    },
+    "buttons": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Lights: ON",
+      "Doors: Open",
+      "Auto Rotate: OFF",
+      "Exterior View",
+      "Driver's View"
+    ],
+    "button_boxes": [
+      {
+        "label": "Rosso Corsa",
+        "rect": {
+          "x": 127.26249694824219,
+          "y": 696.2000122070312,
+          "width": 27.600006103515625,
+          "height": 27.5999755859375,
+          "top": 696.2000122070312,
+          "right": 154.8625030517578,
+          "bottom": 723.7999877929688,
+          "left": 127.26249694824219
+        }
+      },
+      {
+        "label": "Solaris Orange",
+        "rect": {
+          "x": 161.0625,
+          "y": 698,
+          "width": 24,
+          "height": 24,
+          "top": 698,
+          "right": 185.0625,
+          "bottom": 722,
+          "left": 161.0625
+        }
+      },
+      {
+        "label": "Cobalt Blue",
+        "rect": {
+          "x": 193.0625,
+          "y": 698,
+          "width": 24,
+          "height": 24,
+          "top": 698,
+          "right": 217.0625,
+          "bottom": 722,
+          "left": 193.0625
+        }
+      },
+      {
+        "label": "Liquid Silver",
+        "rect": {
+          "x": 225.0625,
+          "y": 698,
+          "width": 24,
+          "height": 24,
+          "top": 698,
+          "right": 249.0625,
+          "bottom": 722,
+          "left": 225.0625
+        }
+      },
+      {
+        "label": "Emerald Racing",
+        "rect": {
+          "x": 257.0625,
+          "y": 698,
+          "width": 24,
+          "height": 24,
+          "top": 698,
+          "right": 281.0625,
+          "bottom": 722,
+          "left": 257.0625
+        }
+      },
+      {
+        "label": "Stealth Graphite",
+        "rect": {
+          "x": 289.0625,
+          "y": 698,
+          "width": 24,
+          "height": 24,
+          "top": 698,
+          "right": 313.0625,
+          "bottom": 722,
+          "left": 289.0625
+        }
+      },
+      {
+        "label": "Lights: ON",
+        "rect": {
+          "x": 137.296875,
+          "y": 732,
+          "width": 85.859375,
+          "height": 28,
+          "top": 732,
+          "right": 223.15625,
+          "bottom": 760,
+          "left": 137.296875
+        }
+      },
+      {
+        "label": "Doors: Open",
+        "rect": {
+          "x": 231.15625,
+          "y": 732,
+          "width": 97.25,
+          "height": 28,
+          "top": 732,
+          "right": 328.40625,
+          "bottom": 760,
+          "left": 231.15625
+        }
+      },
+      {
+        "label": "Auto Rotate: OFF",
+        "rect": {
+          "x": 132.34375,
+          "y": 768,
+          "width": 125.3125,
+          "height": 28,
+          "top": 768,
+          "right": 257.65625,
+          "bottom": 796,
+          "left": 132.34375
+        }
+      },
+      {
+        "label": "Exterior View",
+        "rect": {
+          "x": 123.265625,
+          "y": 806,
+          "width": 101.265625,
+          "height": 28,
+          "top": 806,
+          "right": 224.53125,
+          "bottom": 834,
+          "left": 123.265625
+        }
+      },
+      {
+        "label": "Driver's View",
+        "rect": {
+          "x": 232.53125,
+          "y": 806,
+          "width": 100.171875,
+          "height": 28,
+          "top": 806,
+          "right": 332.703125,
+          "bottom": 834,
+          "left": 232.53125
+        }
+      }
+    ],
+    "errors": []
+  },
+  "notes": "Corrected accounting of capture durations: previous desktop-results capture_seconds accidentally double counted appended segment list; use measured sum and timestamp span. Original HTML not altered. External CDP compositor step. Initial 28 frames and remaining 385 in two render sessions; no regenerated model."
+}
