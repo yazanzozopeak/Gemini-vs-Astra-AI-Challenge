@@ -1,0 +1,31 @@
+{
+  "test": "new local browser smoke test of original HTML, official npm Three.js 0.160.1 served via route at same URLs; not model rerun",
+  "results": [
+    {
+      "model": "Gemini",
+      "mobile": false,
+      "error": "Locator.screenshot: Timeout 29859ms exceeded.\nCall log:\n  - taking element screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n  - attempting scroll into view action\n    - waiting for element to be stable\n",
+      "console_errors": []
+    },
+    {
+      "model": "Gemini",
+      "mobile": true,
+      "canvas_visible": true,
+      "button_count": 11,
+      "door_click_pixels_changed": true,
+      "console_errors": []
+    },
+    {
+      "model": "Astra",
+      "mobile": false,
+      "error": "Locator.screenshot: Timeout 29934ms exceeded.\nCall log:\n  - taking element screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n  - attempting scroll into view action\n    - waiting for element to be stable\n",
+      "console_errors": []
+    },
+    {
+      "model": "Astra",
+      "mobile": true,
+      "error": "Locator.screenshot: Timeout 29964ms exceeded.\nCall log:\n  - taking element screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n  - attempting scroll into view action\n    - waiting for element to be stable\n",
+      "console_errors": []
+    }
+  ]
+}

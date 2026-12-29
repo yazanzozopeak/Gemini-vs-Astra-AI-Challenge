@@ -1,0 +1,21 @@
+{
+  "test": "new local browser smoke test of original HTML, official npm Three.js 0.160.1 served via route at same URLs; not model rerun",
+  "results": [
+    {
+      "model": "Gemini",
+      "mobile": false,
+      "canvas_visible": true,
+      "button_count": 11,
+      "door_control_state_changed": true,
+      "console_errors": []
+    },
+    {
+      "model": "Astra",
+      "mobile": false,
+      "canvas_visible": true,
+      "button_count": 11,
+      "door_control_state_changed": true,
+      "console_errors": []
+    }
+  ]
+}
