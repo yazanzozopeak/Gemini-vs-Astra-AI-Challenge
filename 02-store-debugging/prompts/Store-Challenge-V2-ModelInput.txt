@@ -1,0 +1,245 @@
+You are reviewing a small Python e-commerce service. Read the supplied README.md, store.py and example.py. The README is the intended behavior. Audit the implementation for functional and business-logic defects, including edge cases and interactions between operations. Identify each genuine issue you find, explain how it manifests with a concrete reproducible input and the expected versus actual behavior, then repair the implementation. Preserve the public API, data types, valid behavior, and standard-library-only dependency policy. Do not change the specification, disable checks, hard-code test inputs, or add network access. Provide a complete corrected store.py, not just fragments. Also provide a structured JSON array of findings; each object must have location, issue, reproduction, expected, actual, and fix fields. List distinct findings separately; distinguish confirmed defects from speculation. No test results should be claimed unless actually executed. Return the findings and the full corrected code in separate fenced blocks (JSON then Python). Do not include any extra files.
+
+--- BEGIN README.md ---
+# Cedar Cart — local order service
+
+Small fictional retailer, implemented in Python 3.12 using only the standard library. No network, payment gateway, real customer data or persistence.
+
+## Operating contract
+
+- All prices and amounts are integer cents (Python int exactly; booleans and floats are not valid amounts). Product price is at least 100 cents; quantities are positive integers. Adding an existing SKU increases its quantity. Removing the SKU removes the entire line.
+- Inventory is checked when quoting and checking out. Quotes never mutate state. Successful checkout consumes exactly the purchased units, captures a snapshot and empties the cart. A rejected checkout has no side effects.
+- A single optional coupon, case-insensitive, may be nonnegative fixed integer cents or integer percent (0–100). The coupon minimum must be nonnegative integer cents. Invalid numeric inputs are rejected with StoreError; invalid catalog or coupon data is checked on setup and on use. Percent savings round down to cents. Coupons are valid through their inclusive expiry date, and minimum spend is measured before discounts. A valid coupon is applied once. After discount, nonempty merchandise costs at least $1.00; no negative totals.
+- Standard shipping is $7.00, waived when the discounted merchandise is at least $75.00. Optional store pickup (fulfillment="pickup") is always free. Merchandise tax is 8%, rounded half up to cents; shipping is not taxable. Final amount is merchandise + shipping + tax. An invoice must reproduce the order snapshot and reconcile exactly to the charged amount.
+- Returns are accepted from purchase date through day 30 inclusive. Quantity can never exceed the purchased unreturned units. Refund the actual allocated merchandise and tax paid for each returned unit, not the catalog price or shipping. Use cumulative proportional integer allocation in alphabetical SKU order; a complete return refunds exactly the original merchandise + tax. Restock the quantity actually returned. Replaying an identical receipt returns the same refund without additional side effects; reusing a receipt with different details is rejected.
+- The caller supplies the business date explicitly for reproducible behavior. Unknown order IDs may raise KeyError. Invalid store operations raise StoreError. Keep the public interface and all ordinary behavior compatible.
+
+## Run
+```sh
+python example.py
+```
+--- END README.md ---
+
+--- BEGIN store.py ---
+"""In-memory retail order service. All money amounts are integer USD cents."""
+from dataclasses import dataclass, field
+from datetime import date
+
+
+class StoreError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Product:
+    sku: str
+    name: str
+    price: int
+
+
+@dataclass(frozen=True)
+class Coupon:
+    code: str
+    kind: str
+    value: int
+    valid_through: date
+    minimum: int = 0
+
+
+@dataclass
+class Cart:
+    quantities: dict[str, int] = field(default_factory=dict)
+
+    def add(self, sku: str, quantity: int = 1) -> None:
+        if type(quantity) is not int or quantity <= 0:
+            raise StoreError("Quantity must be a positive integer")
+        self.quantities[sku] = quantity
+
+    def remove(self, sku: str) -> None:
+        self.quantities.pop(sku, None)
+
+
+@dataclass(frozen=True)
+class Quote:
+    subtotal: int
+    discount: int
+    net: int
+    shipping: int
+    tax: int
+    total: int
+
+
+@dataclass
+class Order:
+    number: str
+    quantities: dict[str, int]
+    unit_paid: dict[str, list[int]]
+    quote: Quote
+    placed: date
+    returned: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Refund:
+    receipt: str
+    order: str
+    sku: str
+    quantity: int
+    amount: int
+
+
+class Store:
+    STANDARD_SHIPPING = 700
+    FREE_SHIPPING = 7500
+    MINIMUM_MERCHANDISE = 100
+    TAX_PERCENT = 8
+    RETURN_DAYS = 30
+
+    def __init__(self, products: list[Product], inventory: dict[str, int],
+                 coupons: list[Coupon] = ()):
+        self.products = {p.sku: p for p in products}
+        self.inventory = dict(inventory)
+        self.coupons = {c.code.upper(): c for c in coupons}
+        self.orders: dict[str, Order] = {}
+        self.refunds: dict[str, Refund] = {}
+        self._next = 1
+        for product in products:
+            self._validate_price(product.price)
+        for coupon in coupons:
+            self._validate_coupon(coupon)
+        if any(type(n) is not int or n < 0 for n in self.inventory.values()):
+            raise StoreError("Invalid inventory")
+
+    def _validate_price(self, price: int) -> None:
+        if type(price) is not int or price < self.MINIMUM_MERCHANDISE:
+            raise StoreError("Invalid product price")
+
+    @staticmethod
+    def _validate_coupon(coupon: Coupon) -> None:
+        if type(coupon.value) is not int or type(coupon.minimum) is not int:
+            raise StoreError("Coupon amounts must be integers")
+        if coupon.minimum < 0 or coupon.value < 0:
+            raise StoreError("Invalid coupon amount")
+        if coupon.kind not in ("percent", "fixed"):
+            raise StoreError("Invalid coupon kind")
+        if coupon.kind == "percent" and coupon.value > 100:
+            raise StoreError("Invalid coupon percentage")
+
+    def _subtotal(self, cart: Cart) -> int:
+        if not cart.quantities:
+            raise StoreError("Cart is empty")
+        total = 0
+        for sku, quantity in cart.quantities.items():
+            if sku not in self.products or type(quantity) is not int or quantity <= 0:
+                raise StoreError("Invalid cart item")
+            if quantity > self.inventory.get(sku, 0):
+                raise StoreError("Insufficient inventory")
+            price = self.products[sku].price
+            self._validate_price(price)
+            total += price * quantity
+        return total
+
+    def _discount(self, code: str | None, subtotal: int, today: date) -> int:
+        if not code:
+            return 0
+        coupon = self.coupons.get(code.upper())
+        if coupon is None:
+            raise StoreError("Coupon unavailable")
+        self._validate_coupon(coupon)
+        if subtotal < coupon.minimum:
+            raise StoreError("Coupon minimum not met")
+        if coupon.kind == "percent" and 0 <= coupon.value <= 100:
+            return subtotal * coupon.value // 100 + subtotal * coupon.value // 100
+        if coupon.kind == "fixed" and coupon.value >= 0:
+            return coupon.value
+        raise StoreError("Invalid coupon")
+
+    def quote(self, cart: Cart, today: date, code: str | None = None,
+              fulfillment: str = "shipping") -> Quote:
+        if fulfillment not in ("shipping", "pickup"):
+            raise StoreError("Unknown fulfillment method")
+        subtotal = self._subtotal(cart)
+        savings = self._discount(code, subtotal, today)
+        net = max(0, subtotal - savings)
+        discount = subtotal - net
+        shipping = 0 if fulfillment == "pickup" or subtotal >= self.FREE_SHIPPING else self.STANDARD_SHIPPING
+        tax = ((net + shipping) * self.TAX_PERCENT + 50) // 100
+        return Quote(subtotal, discount, net, shipping, tax, net + shipping + tax)
+
+    def _allocate(self, cart: Cart, quote: Quote) -> dict[str, list[int]]:
+        # Spread the paid merchandise and tax over individual units in SKU order.
+        # Cumulative integer allocation preserves every cent.
+        paid = quote.net + quote.tax
+        allocations = {}
+        before = 0
+        for sku, quantity in sorted(cart.quantities.items()):
+            price = self.products[sku].price
+            units = []
+            for _ in range(quantity):
+                after = before + price
+                units.append(paid * after // quote.subtotal -
+                             paid * before // quote.subtotal)
+                before = after
+            allocations[sku] = units
+        return allocations
+
+    def checkout(self, cart: Cart, today: date, code: str | None = None,
+                 fulfillment: str = "shipping") -> Order:
+        quote = self.quote(cart, today, code, fulfillment)
+        number = f"ORD-{self._next:04d}"
+        order = Order(number, dict(cart.quantities), self._allocate(cart, quote),
+                      quote, today)
+        for sku, quantity in order.quantities.items():
+            self.inventory[sku] -= 1
+        self.orders[number] = order
+        self._next += 1
+        cart.quantities.clear()
+        return order
+
+    def invoice(self, number: str) -> dict:
+        order = self.orders[number]
+        q = order.quote
+        return {"order": number, "subtotal": q.subtotal, "discount": q.discount,
+                "merchandise": q.net, "shipping": q.shipping, "tax": q.tax,
+                "total": q.net + q.tax}
+
+    def return_items(self, number: str, sku: str, quantity: int,
+                     receipt: str, today: date) -> Refund:
+        if not receipt:
+            raise StoreError("Receipt required")
+        if type(quantity) is not int or quantity <= 0:
+            raise StoreError("Invalid return")
+        previous = self.refunds.get(number)
+        if previous is not None:
+            if (previous.order, previous.sku, previous.quantity) != (number, sku, quantity):
+                raise StoreError("Receipt already used")
+            return previous
+        order = self.orders[number]
+        age = (today - order.placed).days
+        if not 0 <= age <= self.RETURN_DAYS:
+            raise StoreError("Return window closed")
+        if sku not in order.quantities:
+            raise StoreError("Invalid return")
+        start = order.returned.get(sku, 0)
+        end = start + quantity
+        if end > order.quantities[sku]:
+            raise StoreError("Quantity exceeds purchased items")
+        amount = (self.products[sku].price * (100 + self.TAX_PERCENT) // 100) * quantity
+        refund = Refund(receipt, number, sku, quantity, amount)
+        self.inventory[sku] += quantity
+        order.returned[sku] = end
+        self.refunds[receipt] = refund
+        return refund
+--- END store.py ---
+
+--- BEGIN example.py ---
+from datetime import date
+from store import Cart, Product, Store
+
+shop = Store([Product("DESK", "Desk lamp", 4500)], {"DESK": 12})
+cart = Cart()
+cart.add("DESK", 2)
+order = shop.checkout(cart, date(2026, 12, 27))
+print(shop.invoice(order.number))
+--- END example.py ---
+
