@@ -1,0 +1,24 @@
+{
+  "raw_sha256": "ad667761810f83b7ed67ef427a07f382dcf5088d5cb0fd9d0635c44202a98304",
+  "fences": [
+    "json",
+    "python"
+  ],
+  "json": {
+    "valid": true,
+    "findings": 21,
+    "sha256": "616d3f353a88643978339ed5b10b535100a9c87abf42ae0735606a59e9394a07"
+  },
+  "python": {
+    "valid": true,
+    "sha256": "74ad6d47288c5c6db75cc703c4dabdc5bfe14b0940cf54eeb2922c6ff2f3dceb",
+    "bytes": 13116
+  },
+  "static_review": {
+    "imports": [
+      "dataclasses",
+      "datetime"
+    ],
+    "suspicious_calls": []
+  }
+}

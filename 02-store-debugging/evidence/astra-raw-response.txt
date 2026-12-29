@@ -1,0 +1,568 @@
+```json
+[
+  {
+    "location": "Cart.add",
+    "issue": "Confirmed: Adding an existing SKU replaces its quantity instead of increasing it.",
+    "reproduction": "Create c = Cart(); c.add('A', 2); c.add('A', 3). Inspect c.quantities.",
+    "expected": "The cart contains {'A': 5}.",
+    "actual": "The cart contains {'A': 3}.",
+    "fix": "Add the requested quantity to the existing quantity rather than overwriting it."
+  },
+  {
+    "location": "Store._discount",
+    "issue": "Confirmed: Coupon expiration is never checked.",
+    "reproduction": "Create a store with Product('A', 'Item', 1000), inventory {'A': 1}, and Coupon('SAVE', 'fixed', 100, date(2026, 12, 26)). Call quote(Cart({'A': 1}), date(2026, 12, 27), 'SAVE', 'pickup').",
+    "expected": "StoreError because the coupon expired the previous day. The same coupon must remain valid on December 26.",
+    "actual": "The expired coupon is accepted and reduces merchandise to 900 cents.",
+    "fix": "Reject a coupon when today is later than valid_through, preserving the inclusive expiration date."
+  },
+  {
+    "location": "Store._validate_coupon",
+    "issue": "Confirmed: Invalid coupon expiration data is accepted during setup and use.",
+    "reproduction": "Construct Store([Product('A', 'Item', 1000)], {'A': 1}, [Coupon('SAVE', 'fixed', 100, None)]). Alternatively, replace an existing coupon in store.coupons with that invalid coupon and quote using 'SAVE'.",
+    "expected": "StoreError during setup or when the invalid coupon is used.",
+    "actual": "The invalid expiration value is accepted because valid_through is never validated.",
+    "fix": "Validate that valid_through is a business date during both setup and coupon use."
+  },
+  {
+    "location": "Store._discount, percent branch",
+    "issue": "Confirmed: Percentage savings are applied twice.",
+    "reproduction": "Create a store with Product('A', 'Item', 1000), inventory {'A': 1}, and Coupon('TEN', 'percent', 10, date(2026, 12, 31)). Quote Cart({'A': 1}) on date(2026, 12, 27) using 'ten' and pickup.",
+    "expected": "Discount 100, merchandise 900, tax 72, total 972 cents.",
+    "actual": "Discount 200, merchandise 800, tax 64, total 864 cents.",
+    "fix": "Calculate subtotal * coupon.value // 100 exactly once."
+  },
+  {
+    "location": "Store.quote, net and discount calculation",
+    "issue": "Confirmed: The minimum merchandise charge is not enforced after discounts.",
+    "reproduction": "Create a store with Product('A', 'Item', 1000), inventory {'A': 1}, and Coupon('BIG', 'fixed', 1500, date(2026, 12, 31)). Quote one A on date(2026, 12, 27) with 'BIG' and pickup.",
+    "expected": "Discount 900, merchandise 100, tax 8, total 108 cents.",
+    "actual": "Discount 1000, merchandise 0, tax 0, total 0 cents. A fixed discount of 950 would likewise incorrectly leave merchandise at 50 cents.",
+    "fix": "Clamp discounted merchandise to MINIMUM_MERCHANDISE and derive the effective discount from subtotal minus net."
+  },
+  {
+    "location": "Store.quote, shipping calculation",
+    "issue": "Confirmed: Free shipping eligibility is based on the original subtotal rather than discounted merchandise.",
+    "reproduction": "Create a store with Product('A', 'Item', 7500), inventory {'A': 1}, and Coupon('ONE', 'fixed', 100, date(2026, 12, 31)). Quote one A on date(2026, 12, 27) using 'ONE' and standard shipping.",
+    "expected": "Discounted merchandise is 7400 cents, so shipping is 700 cents, tax is 592 cents, and the total is 8692 cents.",
+    "actual": "Shipping is incorrectly waived because the original subtotal is 7500 cents. The resulting total is 7992 cents.",
+    "fix": "Compare net merchandise against FREE_SHIPPING while continuing to make pickup free."
+  },
+  {
+    "location": "Store.quote, tax calculation",
+    "issue": "Confirmed: Shipping is incorrectly included in the taxable amount.",
+    "reproduction": "Create Store([Product('A', 'Item', 1000)], {'A': 1}) and quote Cart({'A': 1}) on date(2026, 12, 27) with standard shipping.",
+    "expected": "Merchandise 1000, shipping 700, tax 80, total 1780 cents.",
+    "actual": "Tax is 136 and total is 1836 cents. The extra 56 cents are tax on shipping.",
+    "fix": "Calculate tax from net merchandise alone using integer half-up rounding: (net * TAX_PERCENT + 50) // 100."
+  },
+  {
+    "location": "Store.checkout, inventory deduction",
+    "issue": "Confirmed: Checkout deducts one inventory unit per SKU regardless of the purchased quantity.",
+    "reproduction": "Create Store([Product('A', 'Item', 1000)], {'A': 5}) and check out Cart({'A': 3}) on date(2026, 12, 27). Then attempt to quote another cart containing three A units.",
+    "expected": "Inventory becomes 2 and the second quote raises StoreError for insufficient inventory.",
+    "actual": "Inventory becomes 4 and the second quote succeeds. Returning the original three units would also increase inventory to 7, exceeding the initial stock.",
+    "fix": "Subtract the purchased quantity for each SKU after the entire checkout has been validated and the order snapshot has been prepared."
+  },
+  {
+    "location": "Store.invoice, total field",
+    "issue": "Confirmed: The invoice total omits shipping and therefore does not reconcile to the charged order total.",
+    "reproduction": "Create Store([Product('A', 'Item', 1000)], {'A': 1}), check out Cart({'A': 1}) on date(2026, 12, 27) with standard shipping, and compare invoice(order.number)['total'] with order.quote.total.",
+    "expected": "The invoice total equals the stored charged total. With correct merchandise tax, both are 1780 cents.",
+    "actual": "In the supplied implementation the charged total is 1836 cents but the invoice reports 1136 cents, a discrepancy of exactly 700 cents.",
+    "fix": "Return the immutable quote snapshot's total directly."
+  },
+  {
+    "location": "Store.return_items, refund lookup",
+    "issue": "Confirmed: Receipt idempotency is broken because refunds are looked up by order number but stored by receipt.",
+    "reproduction": "Check out two units of Product('A', 'Item', 1000) from inventory 5 using pickup on date(2026, 12, 27). Call return_items(order.number, 'A', 1, 'R1', date(2026, 12, 27)) twice.",
+    "expected": "The second call returns the original refund without changing inventory or returned quantities. Exactly one unit is returned.",
+    "actual": "The second call processes another return because the lookup misses 'R1'. Two units are recorded as returned and inventory is increased twice. If only one unit had been purchased, the replay would incorrectly raise StoreError.",
+    "fix": "Look up previous refunds using the receipt string, check the original order, SKU and quantity, and return an identical prior refund before applying return-window or remaining-quantity checks."
+  },
+  {
+    "location": "Store.return_items, receipt uniqueness",
+    "issue": "Confirmed: Reusing a receipt with different return details can process an unauthorized second refund and overwrite the original receipt record.",
+    "reproduction": "Check out one A and one B using pickup on date(2026, 12, 27), with both products priced at 1000 cents. Return one A with receipt 'R1', then return one B from the same order with receipt 'R1'.",
+    "expected": "The second call raises StoreError, leaves B unreturned, and preserves the original refund record.",
+    "actual": "The second return succeeds and replaces the refund stored under 'R1'. Reusing a receipt across different orders is also incorrectly accepted.",
+    "fix": "Enforce global receipt uniqueness by looking up self.refunds[receipt] and rejecting any mismatch in order number, SKU or quantity."
+  },
+  {
+    "location": "Store.return_items, receipt/order namespace collision",
+    "issue": "Confirmed: A receipt equal to an order number can incorrectly block or impersonate unrelated returns.",
+    "reproduction": "Check out two A units in the first order. Return one unit using receipt 'ORD-0001'. Then return another unit using a different receipt, 'R2'.",
+    "expected": "The two distinct receipts each process one return, leaving two returned units and two refund records.",
+    "actual": "The second call finds the first refund by the order number 'ORD-0001' and returns it instead of processing 'R2'. Different return details can instead cause a spurious receipt-reuse error.",
+    "fix": "Use only the supplied receipt as the refund lookup key, keeping order identifiers and receipt identifiers logically separate."
+  },
+  {
+    "location": "Store.return_items, refund amount calculation",
+    "issue": "Confirmed: Refunds ignore the merchandise discount paid by the customer.",
+    "reproduction": "Create a store with Product('A', 'Item', 1000), inventory {'A': 1}, and Coupon('SAVE', 'fixed', 200, date(2026, 12, 31)). Check out one A using pickup and 'SAVE' on date(2026, 12, 27), then return it using receipt 'R1'.",
+    "expected": "The customer paid 800 cents for merchandise and 64 cents in tax, so the refund is 864 cents.",
+    "actual": "The refund is 1080 cents, based on the undiscounted catalog price.",
+    "fix": "Sum the applicable units from the order's stored unit_paid allocation rather than recalculating from the catalog."
+  },
+  {
+    "location": "Store.return_items, per-unit rounding and cumulative allocation",
+    "issue": "Confirmed: Recalculating a truncated tax-inclusive price for each unit loses rounding cents and ignores the required cumulative proportional allocation.",
+    "reproduction": "Create a store with Product('A', 'Item', 107) and inventory {'A': 2}. Check out two units using pickup on date(2026, 12, 27). Return one unit with 'R1' and the other with 'R2'.",
+    "expected": "Merchandise is 214 cents and rounded tax is 17 cents. The cumulative allocation is [115, 116], so the two refunds total exactly 231 cents.",
+    "actual": "Each refund is calculated as 107 * 108 // 100 = 115 cents. The complete return refunds only 230 cents.",
+    "fix": "Use the stored cumulative allocation slice unit_paid[sku][start:end], advancing start according to the quantity already returned."
+  },
+  {
+    "location": "Store.return_items, catalog dependency",
+    "issue": "Confirmed: A post-purchase catalog change alters or prevents the refund for an existing order.",
+    "reproduction": "Check out one Product('A', 'Item', 1000) using pickup on date(2026, 12, 27). Replace store.products['A'] with Product('A', 'Item', 2000), then return the purchased unit using 'R1'.",
+    "expected": "The refund remains 1080 cents, reflecting the original purchase snapshot.",
+    "actual": "The refund becomes 2160 cents. Deleting the catalog entry instead causes KeyError during the return.",
+    "fix": "Make return valuation independent of the current catalog by reading only the order's captured allocations."
+  },
+  {
+    "location": "Store.checkout, Store.orders, Store.invoice and Store.return_items",
+    "issue": "Confirmed: The mutable Order returned to callers is also the authoritative order record, allowing external changes to invalidate the purchase snapshot and return limits.",
+    "reproduction": "Check out one A using pickup. Set order.quantities['A'] = 2 on the returned Order, then call return_items(order.number, 'A', 2, 'R1', order.placed). Alternatively, replace order.quote with a different Quote and request the invoice.",
+    "expected": "Returning two units is rejected because only one was purchased. Changing a caller-visible order cannot change the recorded charge or invoice.",
+    "actual": "The two-unit return succeeds because the stored order shares the caller's mutable dictionary. Reassigning the quote also changes the invoice.",
+    "fix": "Keep a private authoritative purchase snapshot and return ledger separate from the public Order objects. Preserve the public Order type and update its returned quantities after successful returns."
+  },
+  {
+    "location": "Store.quote, Store.checkout and Store.return_items, business-date validation",
+    "issue": "Confirmed: Invalid business dates can be accepted into orders or cause raw Python exceptions.",
+    "reproduction": "Create Store([Product('A', 'Item', 1000)], {'A': 1}) and call checkout(Cart({'A': 1}), None). Then attempt a return using date(2026, 12, 27).",
+    "expected": "Checkout raises StoreError before consuming inventory, clearing the cart or creating an order.",
+    "actual": "Checkout succeeds with placed=None and mutates state. A later return raises TypeError when subtracting None from a date.",
+    "fix": "Validate supplied business dates before using them or committing checkout or return state."
+  },
+  {
+    "location": "Store.__init__, Store._discount and Store._validate_coupon, coupon identifiers",
+    "issue": "Confirmed: Invalid coupon code types can escape as AttributeError or silently bypass coupon validation.",
+    "reproduction": "Construct a store with Coupon(123, 'fixed', 100, date(2026, 12, 31)), or call quote on a valid nonempty cart with code=123. Calling quote with code=False demonstrates the silent bypass.",
+    "expected": "Invalid coupon identifiers raise StoreError rather than being interpreted as valid coupon data or no coupon.",
+    "actual": "The integer code raises AttributeError on .upper(), while False is treated as an absent coupon.",
+    "fix": "Validate coupon identifier types before normalization during setup and use; distinguish the optional absence of a coupon from invalid non-string inputs."
+  },
+  {
+    "location": "Store.__init__, Store._subtotal and Store._discount, catalog and coupon record validation",
+    "issue": "Confirmed: Malformed or mismatched public catalog and coupon records can bypass setup/use validation or leak implementation exceptions.",
+    "reproduction": "Create a valid store with A priced at 1000 cents. Set store.products['A'] = Product('B', 'Other', 200) and quote Cart({'A': 1}). Likewise, a valid coupon mapping can be replaced with a Coupon whose code belongs to a different key. Constructing a store with products=[None] demonstrates the unchecked record-type path.",
+    "expected": "StoreError for invalid catalog or coupon records during setup or use; an A purchase must not be priced using a mismatched B record.",
+    "actual": "The mismatched product is accepted and A is quoted at 200 cents. A mismatched coupon is also applied. A malformed product record can raise AttributeError before validation.",
+    "fix": "Validate record types and their declared fields before constructing indexes, and verify that the selected product SKU or normalized coupon code matches its lookup key when used."
+  },
+  {
+    "location": "Store._subtotal and Store.return_items, inventory validation",
+    "issue": "Confirmed: Invalid inventory quantities introduced after construction are not consistently rejected on use.",
+    "reproduction": "Create Store([Product('A', 'Item', 1000)], {'A': 1}), set store.inventory['A'] = True, and quote or check out Cart({'A': 1}). Alternatively, set the inventory entry to 1.5.",
+    "expected": "StoreError because inventory quantities must be nonnegative exact integers; checkout must leave state unchanged.",
+    "actual": "The boolean is treated as one available unit, and the float is also accepted. Checkout can consequently operate on invalid inventory and leave fractional stock.",
+    "fix": "Validate the current inventory quantity using the same exact-integer and nonnegative constraints before inventory comparisons or mutations."
+  },
+  {
+    "location": "Store.return_items, receipt validation",
+    "issue": "Confirmed: Non-string receipt identifiers are accepted or raise unhandled type errors.",
+    "reproduction": "Check out one A and call return_items(order.number, 'A', 1, 123, order.placed). Using ['R1'] instead demonstrates the unhashable identifier path.",
+    "expected": "StoreError before any refund, restock or returned-quantity mutation.",
+    "actual": "The integer receipt is accepted despite the public string interface. A list receipt raises TypeError, potentially after inventory and return records have already been mutated when the refund is stored.",
+    "fix": "Require a nonempty string receipt before performing any lookup or state mutation."
+  }
+]
+```
+
+```python
+"""In-memory retail order service. All money amounts are integer USD cents."""
+
+from dataclasses import dataclass, field
+from datetime import date
+
+
+class StoreError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Product:
+    sku: str
+    name: str
+    price: int
+
+
+@dataclass(frozen=True)
+class Coupon:
+    code: str
+    kind: str
+    value: int
+    valid_through: date
+    minimum: int = 0
+
+
+@dataclass
+class Cart:
+    quantities: dict[str, int] = field(default_factory=dict)
+
+    def add(self, sku: str, quantity: int = 1) -> None:
+        if not isinstance(sku, str):
+            raise StoreError("Invalid SKU")
+        if type(quantity) is not int or quantity <= 0:
+            raise StoreError("Quantity must be a positive integer")
+
+        if sku in self.quantities:
+            existing = self.quantities[sku]
+            if type(existing) is not int or existing <= 0:
+                raise StoreError("Invalid cart item")
+            self.quantities[sku] = existing + quantity
+        else:
+            self.quantities[sku] = quantity
+
+    def remove(self, sku: str) -> None:
+        if not isinstance(sku, str):
+            raise StoreError("Invalid SKU")
+        self.quantities.pop(sku, None)
+
+
+@dataclass(frozen=True)
+class Quote:
+    subtotal: int
+    discount: int
+    net: int
+    shipping: int
+    tax: int
+    total: int
+
+
+@dataclass
+class Order:
+    number: str
+    quantities: dict[str, int]
+    unit_paid: dict[str, list[int]]
+    quote: Quote
+    placed: date
+    returned: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Refund:
+    receipt: str
+    order: str
+    sku: str
+    quantity: int
+    amount: int
+
+
+class Store:
+    STANDARD_SHIPPING = 700
+    FREE_SHIPPING = 7500
+    MINIMUM_MERCHANDISE = 100
+    TAX_PERCENT = 8
+    RETURN_DAYS = 30
+
+    def __init__(self, products: list[Product], inventory: dict[str, int],
+                 coupons: list[Coupon] = ()):
+        self.products: dict[str, Product] = {}
+        self.coupons: dict[str, Coupon] = {}
+
+        for product in products:
+            self._validate_product(product)
+            self.products[product.sku] = product
+
+        for coupon in coupons:
+            self._validate_coupon(coupon)
+            self.coupons[coupon.code.upper()] = coupon
+
+        self.inventory = dict(inventory)
+        for sku, quantity in self.inventory.items():
+            if not isinstance(sku, str):
+                raise StoreError("Invalid inventory SKU")
+            self._validate_inventory(quantity)
+
+        self.orders: dict[str, Order] = {}
+        self.refunds: dict[str, Refund] = {}
+
+        # Public Order objects remain mutable for API compatibility.
+        # Business operations use independent, authoritative snapshots.
+        self._order_records: dict[str, Order] = {}
+        self._next = 1
+
+    @staticmethod
+    def _validate_date(value: date) -> None:
+        # A business date is a calendar date, not a datetime or a timestamp.
+        if type(value) is not date:
+            raise StoreError("Invalid business date")
+
+    @staticmethod
+    def _validate_inventory(quantity: int) -> None:
+        if type(quantity) is not int or quantity < 0:
+            raise StoreError("Invalid inventory")
+
+    def _validate_price(self, price: int) -> None:
+        if type(price) is not int or price < self.MINIMUM_MERCHANDISE:
+            raise StoreError("Invalid product price")
+
+    def _validate_product(self, product: Product) -> None:
+        if not isinstance(product, Product):
+            raise StoreError("Invalid product")
+        if not isinstance(product.sku, str):
+            raise StoreError("Invalid product SKU")
+        if not isinstance(product.name, str):
+            raise StoreError("Invalid product name")
+        self._validate_price(product.price)
+
+    @staticmethod
+    def _validate_coupon(coupon: Coupon) -> None:
+        if not isinstance(coupon, Coupon):
+            raise StoreError("Invalid coupon")
+        if not isinstance(coupon.code, str):
+            raise StoreError("Invalid coupon code")
+        if type(coupon.valid_through) is not date:
+            raise StoreError("Invalid coupon expiration date")
+        if type(coupon.value) is not int or type(coupon.minimum) is not int:
+            raise StoreError("Coupon amounts must be integers")
+        if coupon.minimum < 0 or coupon.value < 0:
+            raise StoreError("Invalid coupon amount")
+        if coupon.kind not in ("percent", "fixed"):
+            raise StoreError("Invalid coupon kind")
+        if coupon.kind == "percent" and coupon.value > 100:
+            raise StoreError("Invalid coupon percentage")
+
+    def _subtotal(self, cart: Cart) -> int:
+        if not isinstance(cart, Cart) or not isinstance(cart.quantities, dict):
+            raise StoreError("Invalid cart")
+        if not cart.quantities:
+            raise StoreError("Cart is empty")
+
+        total = 0
+        for sku, quantity in cart.quantities.items():
+            if (
+                not isinstance(sku, str)
+                or type(quantity) is not int
+                or quantity <= 0
+            ):
+                raise StoreError("Invalid cart item")
+
+            product = self.products.get(sku)
+            if product is None:
+                raise StoreError("Invalid cart item")
+
+            self._validate_product(product)
+            if product.sku != sku:
+                raise StoreError("Invalid catalog entry")
+
+            available = self.inventory.get(sku, 0)
+            self._validate_inventory(available)
+            if quantity > available:
+                raise StoreError("Insufficient inventory")
+
+            total += product.price * quantity
+
+        return total
+
+    def _discount(self, code: str | None, subtotal: int, today: date) -> int:
+        if code is None:
+            return 0
+        if not isinstance(code, str):
+            raise StoreError("Invalid coupon code")
+
+        # Preserve the existing empty-string convention for no coupon.
+        if not code:
+            return 0
+
+        key = code.upper()
+        coupon = self.coupons.get(key)
+        if coupon is None:
+            raise StoreError("Coupon unavailable")
+
+        self._validate_coupon(coupon)
+        if coupon.code.upper() != key:
+            raise StoreError("Invalid coupon entry")
+        if today > coupon.valid_through:
+            raise StoreError("Coupon expired")
+        if subtotal < coupon.minimum:
+            raise StoreError("Coupon minimum not met")
+
+        if coupon.kind == "percent":
+            return subtotal * coupon.value // 100
+
+        return coupon.value
+
+    def quote(self, cart: Cart, today: date, code: str | None = None,
+              fulfillment: str = "shipping") -> Quote:
+        self._validate_date(today)
+
+        if fulfillment not in ("shipping", "pickup"):
+            raise StoreError("Unknown fulfillment method")
+
+        subtotal = self._subtotal(cart)
+        savings = self._discount(code, subtotal, today)
+
+        # A nonempty cart always retains at least $1.00 of merchandise.
+        net = max(self.MINIMUM_MERCHANDISE, subtotal - savings)
+        discount = subtotal - net
+
+        if fulfillment == "pickup" or net >= self.FREE_SHIPPING:
+            shipping = 0
+        else:
+            shipping = self.STANDARD_SHIPPING
+
+        # Integer half-up rounding. Shipping is not taxable.
+        tax = (net * self.TAX_PERCENT + 50) // 100
+        total = net + shipping + tax
+
+        return Quote(subtotal, discount, net, shipping, tax, total)
+
+    def _allocate(self, cart: Cart, quote: Quote) -> dict[str, list[int]]:
+        # Spread paid merchandise and tax over individual units in SKU order.
+        # Differences between cumulative integer allocations preserve every
+        # cent, including rounding remainders. Shipping is never refundable.
+        paid = quote.net + quote.tax
+        allocations: dict[str, list[int]] = {}
+        before = 0
+
+        for sku, quantity in sorted(cart.quantities.items()):
+            price = self.products[sku].price
+            units = []
+
+            for _ in range(quantity):
+                after = before + price
+                units.append(
+                    paid * after // quote.subtotal
+                    - paid * before // quote.subtotal
+                )
+                before = after
+
+            allocations[sku] = units
+
+        return allocations
+
+    @staticmethod
+    def _copy_order(order: Order) -> Order:
+        # Quote and date are immutable. Copy all mutable order containers,
+        # including the individual per-SKU allocation lists.
+        return Order(
+            number=order.number,
+            quantities=dict(order.quantities),
+            unit_paid={
+                sku: list(units)
+                for sku, units in order.unit_paid.items()
+            },
+            quote=order.quote,
+            placed=order.placed,
+            returned=dict(order.returned),
+        )
+
+    def checkout(self, cart: Cart, today: date, code: str | None = None,
+                 fulfillment: str = "shipping") -> Order:
+        # Complete validation and snapshot preparation before committing
+        # inventory, order numbering, order records or cart changes.
+        quote = self.quote(cart, today, code, fulfillment)
+        number = f"ORD-{self._next:04d}"
+
+        record = Order(
+            number=number,
+            quantities=dict(cart.quantities),
+            unit_paid=self._allocate(cart, quote),
+            quote=quote,
+            placed=today,
+        )
+        public_order = self._copy_order(record)
+
+        remaining = {
+            sku: self.inventory[sku] - quantity
+            for sku, quantity in record.quantities.items()
+        }
+
+        self.inventory.update(remaining)
+        self._order_records[number] = record
+        self.orders[number] = public_order
+        self._next += 1
+
+        # Cart accepts an existing dictionary. Do not clear store inventory
+        # if the caller supplied that same dictionary as the cart contents.
+        if cart.quantities is self.inventory:
+            cart.quantities = {}
+        else:
+            cart.quantities.clear()
+
+        return public_order
+
+    def invoice(self, number: str) -> dict:
+        if not isinstance(number, str):
+            raise StoreError("Invalid order number")
+
+        order = self._order_records[number]
+        q = order.quote
+
+        return {
+            "order": order.number,
+            "subtotal": q.subtotal,
+            "discount": q.discount,
+            "merchandise": q.net,
+            "shipping": q.shipping,
+            "tax": q.tax,
+            "total": q.total,
+        }
+
+    def return_items(self, number: str, sku: str, quantity: int,
+                     receipt: str, today: date) -> Refund:
+        if not isinstance(receipt, str) or not receipt:
+            raise StoreError("Receipt required")
+        if not isinstance(number, str):
+            raise StoreError("Invalid order number")
+        if not isinstance(sku, str):
+            raise StoreError("Invalid return")
+        if type(quantity) is not int or quantity <= 0:
+            raise StoreError("Invalid return")
+
+        self._validate_date(today)
+
+        # Receipt identity is global. Replays must work even after all units
+        # have been returned or the original return window has closed.
+        previous = self.refunds.get(receipt)
+        if previous is not None:
+            if (
+                previous.order != number
+                or previous.sku != sku
+                or previous.quantity != quantity
+            ):
+                raise StoreError("Receipt already used")
+            return previous
+
+        order = self._order_records[number]
+        age = (today - order.placed).days
+        if not 0 <= age <= self.RETURN_DAYS:
+            raise StoreError("Return window closed")
+
+        if sku not in order.quantities:
+            raise StoreError("Invalid return")
+
+        start = order.returned.get(sku, 0)
+        end = start + quantity
+        if end > order.quantities[sku]:
+            raise StoreError("Quantity exceeds purchased items")
+
+        # Refund exactly the next unreturned units from the purchase
+        # snapshot, independent of subsequent catalog or price changes.
+        amount = sum(order.unit_paid[sku][start:end])
+
+        available = self.inventory.get(sku, 0)
+        self._validate_inventory(available)
+
+        refund = Refund(receipt, number, sku, quantity, amount)
+
+        # Commit only after all validation and calculations have succeeded.
+        self.inventory[sku] = available + quantity
+        order.returned[sku] = end
+        self.refunds[receipt] = refund
+
+        # Keep the caller-visible Order's return information current without
+        # allowing that mutable object to determine future return eligibility.
+        public_order = self.orders.get(number)
+        if isinstance(public_order, Order):
+            if isinstance(public_order.returned, dict):
+                public_order.returned[sku] = end
+            else:
+                public_order.returned = dict(order.returned)
+
+        return refund
+```

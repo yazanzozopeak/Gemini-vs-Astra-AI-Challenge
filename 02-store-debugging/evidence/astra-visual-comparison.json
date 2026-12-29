@@ -1,0 +1,594 @@
+[
+  {
+    "id": "cart",
+    "title": "سلة المشتريات",
+    "description": "إضافة 2 حقيبة ثم 3 من نفس المنتج",
+    "metric": "subtotal",
+    "metric_label": "قيمة المنتجات قبل الخصم",
+    "before": {
+      "cart": [
+        [
+          "Canvas bag",
+          3,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 7500,
+      "discount": 0,
+      "net": 7500,
+      "shipping": 0,
+      "tax": 600,
+      "total": 8100
+    },
+    "after": {
+      "cart": [
+        [
+          "Canvas bag",
+          5,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 12500,
+      "discount": 0,
+      "net": 12500,
+      "shipping": 0,
+      "tax": 1000,
+      "total": 13500
+    },
+    "model": {
+      "cart": [
+        [
+          "Canvas bag",
+          5,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 12500,
+      "discount": 0,
+      "net": 12500,
+      "shipping": 0,
+      "tax": 1000,
+      "total": 13500
+    },
+    "matches": true
+  },
+  {
+    "id": "discount",
+    "title": "خصم مضاعف",
+    "description": "خصم 20% على مصباح وحقيبة، استلام من المتجر",
+    "metric": "total",
+    "metric_label": "المبلغ الذي يدفعه العميل",
+    "before": {
+      "cart": [
+        [
+          "Desk lamp",
+          1,
+          "$45.00"
+        ],
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 7000,
+      "discount": 2800,
+      "net": 4200,
+      "shipping": 0,
+      "tax": 336,
+      "total": 4536
+    },
+    "after": {
+      "cart": [
+        [
+          "Desk lamp",
+          1,
+          "$45.00"
+        ],
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 7000,
+      "discount": 1400,
+      "net": 5600,
+      "shipping": 0,
+      "tax": 448,
+      "total": 6048
+    },
+    "model": {
+      "cart": [
+        [
+          "Desk lamp",
+          1,
+          "$45.00"
+        ],
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 7000,
+      "discount": 1400,
+      "net": 5600,
+      "shipping": 0,
+      "tax": 448,
+      "total": 6048
+    },
+    "matches": true
+  },
+  {
+    "id": "zero",
+    "title": "طلب بقيمة صفر",
+    "description": "قسيمة كبيرة على حقيبة مع استلام مجاني",
+    "metric": "total",
+    "metric_label": "المبلغ الذي يدفعه العميل",
+    "before": {
+      "cart": [
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 2500,
+      "discount": 2500,
+      "net": 0,
+      "shipping": 0,
+      "tax": 0,
+      "total": 0
+    },
+    "after": {
+      "cart": [
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 2500,
+      "discount": 2400,
+      "net": 100,
+      "shipping": 0,
+      "tax": 8,
+      "total": 108
+    },
+    "model": {
+      "cart": [
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 2500,
+      "discount": 2400,
+      "net": 100,
+      "shipping": 0,
+      "tax": 8,
+      "total": 108
+    },
+    "matches": true
+  },
+  {
+    "id": "expired",
+    "title": "قسيمة منتهية",
+    "description": "محاولة استعمال قسيمة انتهت أمس",
+    "metric": "total",
+    "metric_label": "قبول عملية غير مستحقة",
+    "before": {
+      "cart": [
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 2500,
+      "discount": 500,
+      "net": 2000,
+      "shipping": 0,
+      "tax": 160,
+      "total": 2160
+    },
+    "after": {
+      "rejected": "Coupon unavailable",
+      "cart": [
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ]
+    },
+    "model": {
+      "rejected": "Coupon expired",
+      "cart": [
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ]
+      ]
+    },
+    "matches": true
+  },
+  {
+    "id": "shipping",
+    "title": "عتبة الشحن المجاني",
+    "description": "سلة $85 وخصم $11؛ الشحن العادي",
+    "metric": "shipping",
+    "metric_label": "رسوم الشحن",
+    "before": {
+      "cart": [
+        [
+          "Desk lamp",
+          1,
+          "$45.00"
+        ],
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ],
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 8500,
+      "discount": 1100,
+      "net": 7400,
+      "shipping": 0,
+      "tax": 592,
+      "total": 7992
+    },
+    "after": {
+      "cart": [
+        [
+          "Desk lamp",
+          1,
+          "$45.00"
+        ],
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ],
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 8500,
+      "discount": 1100,
+      "net": 7400,
+      "shipping": 700,
+      "tax": 592,
+      "total": 8692
+    },
+    "model": {
+      "cart": [
+        [
+          "Desk lamp",
+          1,
+          "$45.00"
+        ],
+        [
+          "Canvas bag",
+          1,
+          "$25.00"
+        ],
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 8500,
+      "discount": 1100,
+      "net": 7400,
+      "shipping": 700,
+      "tax": 592,
+      "total": 8692
+    },
+    "matches": true
+  },
+  {
+    "id": "stock",
+    "title": "مخزون غير صحيح",
+    "description": "شراء 3 مصابيح من مخزون 20",
+    "metric": "stock_remaining",
+    "metric_label": "المخزون المتبقي",
+    "before": {
+      "cart": [
+        [
+          "Desk lamp",
+          3,
+          "$45.00"
+        ]
+      ],
+      "subtotal": 13500,
+      "discount": 0,
+      "net": 13500,
+      "shipping": 0,
+      "tax": 1080,
+      "total": 14580,
+      "invoice_total": 14580,
+      "stock_remaining": 19
+    },
+    "after": {
+      "cart": [
+        [
+          "Desk lamp",
+          3,
+          "$45.00"
+        ]
+      ],
+      "subtotal": 13500,
+      "discount": 0,
+      "net": 13500,
+      "shipping": 0,
+      "tax": 1080,
+      "total": 14580,
+      "invoice_total": 14580,
+      "stock_remaining": 17
+    },
+    "model": {
+      "cart": [
+        [
+          "Desk lamp",
+          3,
+          "$45.00"
+        ]
+      ],
+      "subtotal": 13500,
+      "discount": 0,
+      "net": 13500,
+      "shipping": 0,
+      "tax": 1080,
+      "total": 14580,
+      "invoice_total": 14580,
+      "stock_remaining": 17
+    },
+    "matches": true
+  },
+  {
+    "id": "refund",
+    "title": "مرتجع بسعر خاطئ",
+    "description": "حقيبتان بخصم $10، إرجاع واحدة",
+    "metric": "refund",
+    "metric_label": "المبلغ المعاد",
+    "before": {
+      "cart": [
+        [
+          "Canvas bag",
+          2,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 5000,
+      "discount": 1000,
+      "net": 4000,
+      "shipping": 0,
+      "tax": 320,
+      "total": 4320,
+      "invoice_total": 4320,
+      "refund": 2700
+    },
+    "after": {
+      "cart": [
+        [
+          "Canvas bag",
+          2,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 5000,
+      "discount": 1000,
+      "net": 4000,
+      "shipping": 0,
+      "tax": 320,
+      "total": 4320,
+      "invoice_total": 4320,
+      "refund": 2160
+    },
+    "model": {
+      "cart": [
+        [
+          "Canvas bag",
+          2,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 5000,
+      "discount": 1000,
+      "net": 4000,
+      "shipping": 0,
+      "tax": 320,
+      "total": 4320,
+      "invoice_total": 4320,
+      "refund": 2160
+    },
+    "matches": true
+  },
+  {
+    "id": "replay",
+    "title": "تكرار طلب المرتجع",
+    "description": "شراء 3 حقائب وإعادة إرسال إيصال مرتجع واحد",
+    "metric": "replay_stock_delta",
+    "metric_label": "وحدات أضيفت عند إعادة الطلب",
+    "before": {
+      "cart": [
+        [
+          "Canvas bag",
+          3,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 7500,
+      "discount": 0,
+      "net": 7500,
+      "shipping": 0,
+      "tax": 600,
+      "total": 8100,
+      "invoice_total": 8100,
+      "refund": 2700,
+      "replay_stock_delta": 1,
+      "returned_units": 2
+    },
+    "after": {
+      "cart": [
+        [
+          "Canvas bag",
+          3,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 7500,
+      "discount": 0,
+      "net": 7500,
+      "shipping": 0,
+      "tax": 600,
+      "total": 8100,
+      "invoice_total": 8100,
+      "refund": 2700,
+      "replay_stock_delta": 0,
+      "returned_units": 1
+    },
+    "model": {
+      "cart": [
+        [
+          "Canvas bag",
+          3,
+          "$25.00"
+        ]
+      ],
+      "subtotal": 7500,
+      "discount": 0,
+      "net": 7500,
+      "shipping": 0,
+      "tax": 600,
+      "total": 8100,
+      "invoice_total": 8100,
+      "refund": 2700,
+      "replay_stock_delta": 0,
+      "returned_units": 1
+    },
+    "matches": true
+  },
+  {
+    "id": "tax",
+    "title": "ضريبة الشحن",
+    "description": "شراء كوب $15 وشحن $7",
+    "metric": "tax",
+    "metric_label": "الضريبة المحتسبة",
+    "before": {
+      "cart": [
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 1500,
+      "discount": 0,
+      "net": 1500,
+      "shipping": 700,
+      "tax": 176,
+      "total": 2376
+    },
+    "after": {
+      "cart": [
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 1500,
+      "discount": 0,
+      "net": 1500,
+      "shipping": 700,
+      "tax": 120,
+      "total": 2320
+    },
+    "model": {
+      "cart": [
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 1500,
+      "discount": 0,
+      "net": 1500,
+      "shipping": 700,
+      "tax": 120,
+      "total": 2320
+    },
+    "matches": true
+  },
+  {
+    "id": "invoice",
+    "title": "فاتورة لا تتوازن",
+    "description": "شراء كوب مع الشحن، ثم استخراج الفاتورة",
+    "metric": "invoice_total",
+    "metric_label": "إجمالي الفاتورة",
+    "before": {
+      "cart": [
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 1500,
+      "discount": 0,
+      "net": 1500,
+      "shipping": 700,
+      "tax": 176,
+      "total": 2376,
+      "invoice_total": 1676
+    },
+    "after": {
+      "cart": [
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 1500,
+      "discount": 0,
+      "net": 1500,
+      "shipping": 700,
+      "tax": 120,
+      "total": 2320,
+      "invoice_total": 2320
+    },
+    "model": {
+      "cart": [
+        [
+          "Travel mug",
+          1,
+          "$15.00"
+        ]
+      ],
+      "subtotal": 1500,
+      "discount": 0,
+      "net": 1500,
+      "shipping": 700,
+      "tax": 120,
+      "total": 2320,
+      "invoice_total": 2320
+    },
+    "matches": true
+  }
+]

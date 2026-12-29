@@ -1,0 +1,19 @@
+{
+  "model": "google/gemini-4-argon-vertex",
+  "prompt_sha256": "bbb048bb264f4a6eb6c51747f5646f75e359db5e747a71dc6391786ed6fe057d",
+  "prompt_bytes": 11454,
+  "timeout_seconds": 600,
+  "started_utc": "2026-12-27T12:36:03.702017+00:00",
+  "status": "response_saved",
+  "cost_usd": 0.14778,
+  "raw_sha256": "2f865121cd07a2d329980ab219be5aeba3ea0590f09ae7dc2bbecdbf896c74c2",
+  "raw_bytes": 12842,
+  "characters": 12842,
+  "elapsed_seconds": 94.912,
+  "input_tokens": 2865,
+  "output_tokens": 6816,
+  "input_tokens_cost_nanodollars": 11460000,
+  "output_tokens_cost_nanodollars": 136320000,
+  "total_backend_latency_ms": 94424,
+  "ended_utc": "2026-12-27T12:37:38.615462+00:00"
+}

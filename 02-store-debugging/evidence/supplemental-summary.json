@@ -1,0 +1,31 @@
+{
+  "scope": "Archived fixture observations, outside frozen score; no transaction took place.",
+  "invoice_cents": {
+    "original": {
+      "before": 1080,
+      "after": 1
+    },
+    "reference": {
+      "before": 1080,
+      "after": 1
+    },
+    "gemini": {
+      "before": 1080,
+      "after": 1
+    },
+    "astra": {
+      "before": 1080,
+      "after": 1080
+    }
+  },
+  "groups": [
+    "invalid coupon expiry",
+    "order snapshot mutability",
+    "invalid business date",
+    "invalid coupon identifier",
+    "incorrect catalog/coupon entry",
+    "invalid inventory state",
+    "invalid receipt identifier"
+  ],
+  "archive_observations": "The original, reference and Gemini did not defend these recorded cases as Astra did."
+}

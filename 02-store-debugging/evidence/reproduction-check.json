@@ -1,0 +1,26 @@
+{
+  "python": "3.12.16",
+  "safety": "Only statically inspected archived files executed; no model, API or remote service called.",
+  "results": {
+    "original": {
+      "targeted_passed": 0,
+      "controls_passed": 23,
+      "exit_code": 1
+    },
+    "reference": {
+      "targeted_passed": 10,
+      "controls_passed": 23,
+      "exit_code": 0
+    },
+    "gemini": {
+      "targeted_passed": 10,
+      "controls_passed": 23,
+      "exit_code": 0
+    },
+    "astra": {
+      "targeted_passed": 10,
+      "controls_passed": 23,
+      "exit_code": 0
+    }
+  }
+}

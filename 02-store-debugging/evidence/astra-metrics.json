@@ -1,0 +1,19 @@
+{
+  "model": "openai/gpt-6.3-astra",
+  "prompt_sha256": "bbb048bb264f4a6eb6c51747f5646f75e359db5e747a71dc6391786ed6fe057d",
+  "prompt_bytes": 11454,
+  "timeout_seconds": 600,
+  "started_utc": "2026-12-27T12:39:01.351527+00:00",
+  "status": "response_saved",
+  "cost_usd": 0.298512,
+  "raw_sha256": "ad667761810f83b7ed67ef427a07f382dcf5088d5cb0fd9d0635c44202a98304",
+  "raw_bytes": 29343,
+  "characters": 29343,
+  "elapsed_seconds": 83.699,
+  "input_tokens": 2524,
+  "output_tokens": 6958,
+  "input_tokens_cost_nanodollars": 20192000,
+  "output_tokens_cost_nanodollars": 278320000,
+  "total_backend_latency_ms": 83363,
+  "ended_utc": "2026-12-27T12:40:25.051841+00:00"
+}
