@@ -42,3 +42,7 @@ Astra أسرع بـ38.842 ثانية. Gemini أقل استهلاكاً بنسب�
 - رابط [Three.js MIT license](https://github.com/mrdoob/three.js/blob/r160/LICENSE).
 
 English summary: both models produced complete procedural Three.js documents with six paints, orbit/zoom, light toggles, animated doors and a driver view. Gemini's stronger curves and dramatic lamps are distinct from Astra's geometry and brighter studio. Gemini's initial phone framing clips the car; Astra's close zoom may clip it and its V-shaped badge may breach the no-logo constraint. These are bounded observations, not a score or general winner.
+
+## New local verification (29 December 2026)
+
+Both original files served on localhost with the official pinned package (downloaded from npm, core module byte-matched to jsDelivr) using a Chromium headless software renderer and routing only the original library URLs. [Desktop control smoke check](evidence/local-desktop-control-check.json): both canvases rendered, 11 controls each and doors state changed, no console errors. [First smoke attempt](evidence/local-smoke-check.json): Gemini emulated portrait mobile passed pixel-change check; element-screenshot stabilization timed out on three cases, including Astra mobile, not an inference result or proven model error. The earlier saved mobile test remains evidence for both.
