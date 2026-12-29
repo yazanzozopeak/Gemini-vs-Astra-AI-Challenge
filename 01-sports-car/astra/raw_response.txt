@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Veyra S6 — Interactive Design Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20292e;background:#e7ebed}
+body{margin:0;overflow:hidden}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #2887a7;outline-offset:4px}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#f1f3f4,#e3e8ea)}
+header{display:flex;justify-content:space-between;align-items:center;padding:25px clamp(20px,4vw,72px) 13px;position:relative;z-index:2}
+.identity{display:flex;align-items:center;gap:17px}
+.mark{width:37px;height:37px}
+h1{font-size:22px;letter-spacing:.21em;font-weight:650;line-height:1;margin:0}
+h1 span{font-weight:350;color:#68777d;letter-spacing:.08em}
+.eyebrow{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#728087;margin-top:8px;font-weight:600}
+#viewBadge{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#56666e;display:flex;align-items:center;gap:8px}
+#viewBadge:before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:#388b8d}
+#stage{position:relative;flex:1;min-height:0;isolation:isolate}
+canvas{outline:none;display:block;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:#718087;letter-spacing:.04em;pointer-events:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;background:#e9edef;transition:opacity .35s}
+footer{padding:12px clamp(16px,4vw,72px) max(24px,env(safe-area-inset-bottom));position:relative;z-index:2}
+.panel{max-width:1120px;margin:auto;background:rgba(250,251,251,.94);border:1px solid #fff;box-shadow:0 8px 32px #293b4610,0 1px 4px #293b4608;border-radius:20px;display:flex;align-items:center;padding:17px 22px;gap:24px}
+.paint{min-width:236px}
+.paintLabel{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.paintLabel strong{font-size:10px;letter-spacing:.15em;color:#738088;text-transform:uppercase;font-weight:600}
+#colorName{font-size:12px;font-weight:550}
+#swatches{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.swatch{position:relative;display:block;width:29px;height:29px;border-radius:50%;padding:0;border:1px solid #0002;background:radial-gradient(ellipse at 35% 17%,#ffffff90,transparent 52%),linear-gradient(140deg,var(--c) 45%,#0005),var(--c);box-shadow:inset 0 -2px 4px #0002}
+.swatch:after{content:"";position:absolute;inset:-5px;border:1.5px solid transparent;border-radius:50%;transition:border-color .18s}
+.swatch[aria-pressed=true]:after{border-color:#354d59}
+.divider{width:1px;align-self:stretch;background:#dde3e5}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);flex:1;gap:6px}
+.action{display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;border:1px solid transparent;border-radius:12px;padding:10px 4px;min-height:65px;color:#44545d;background:transparent;transition:background .2s,color .2s;white-space:nowrap;font-size:12px;font-weight:500}
+.action svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.action:hover{background:#e9eef0}
+.action[aria-pressed=true]{background:#e1eef0;color:#136577;border-color:#d2e6e9}
+.action:active{transform:scale(.97)}
+.action:disabled{opacity:.4;cursor:default}
+@media(max-width:850px){
+.panel{padding:15px;gap:14px}
+.paint{min-width:210px}
+#swatches{gap:9px}
+.swatch{width:26px;height:26px}
+.action{font-size:11px}
+}
+@media(max-width:690px){
+header{padding:20px 18px 6px}
+.identity{gap:11px}.mark{width:30px;height:30px}
+h1{font-size:19px}.eyebrow{font-size:8px;margin-top:6px}
+#viewBadge{font-size:8px;letter-spacing:.1em}
+footer{padding:8px 10px max(12px,env(safe-area-inset-bottom))}
+.panel{display:block;border-radius:18px;padding:15px 12px 9px}
+.paint{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 15px}
+.paintLabel{display:block;margin:0;min-width:84px}
+.paintLabel strong{font-size:9px}
+#colorName{display:block;margin-top:4px;font-size:11px}
+#swatches{gap:clamp(9px,3vw,18px)}
+.swatch{width:clamp(25px,7vw,32px);height:clamp(25px,7vw,32px)}
+.divider{width:100%;height:1px}
+.actions{padding-top:8px;gap:2px}
+.action{padding:7px 1px;min-height:58px;font-size:10.5px;gap:6px}
+.action svg{width:21px;height:21px}
+#hint{font-size:10px;bottom:6px}
+}
+@media(max-width:365px){.paint{padding-inline:0}.paintLabel{min-width:72px}.swatch{width:23px;height:23px}#swatches{gap:9px}.action{font-size:9.5px}}
+@media(max-height:500px) and (orientation:landscape){
+header{padding:8px 20px 0}.eyebrow,#hint{display:none}.mark{width:25px;height:25px}h1{font-size:17px}
+footer{padding:4px 12px 8px}.panel{display:flex;padding:6px 12px}.paint{display:block;padding:0}.paintLabel{display:flex;margin:0 0 5px}.divider{height:auto;width:1px}.actions{padding:0}.action{min-height:45px;padding:3px;font-size:10px;gap:3px}.action svg{width:19px;height:19px}.swatch{width:23px;height:23px}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="identity">
+<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path fill="#263b44" d="M2 7h7l11 20L31 7h7L20 37z"/><path fill="#4f8c94" d="M12 7h16l-8 14z"/></svg>
+<div><h1>VEYRA <span>S6</span></h1><div class="eyebrow">Grand touring concept</div></div>
+</div>
+<div id="viewBadge">Exterior</div>
+</header>
+<main id="stage" aria-label="Interactive three-dimensional sports car">
+<div id="hint">Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</div>
+<div id="loading">Preparing studio</div>
+</main>
+<footer>
+<div class="panel">
+<div class="paint">
+<div class="paintLabel"><strong>Exterior</strong><span id="colorName" aria-live="polite">Tidal blue</span></div>
+<div id="swatches" role="group" aria-label="Paint color"></div>
+</div>
+<div class="divider"></div>
+<div class="actions">
+<button class="action" id="lights" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M14 5c-5 0-8 3-8 7s3 7 8 7c2 0 2-14 0-14ZM19 7h3m-3 5h3m-3 5h3M3 8 1 7m2 5H1m2 4-2 1"/></svg>Lights</button>
+<button class="action" id="doors" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 18V9l5-5h9a2 2 0 0 1 2 2v12H4Zm0-7h16M10 4v7m4 3h3M4 18v2m16-2v2"/></svg>Doors</button>
+<button class="action" id="rotate" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 10c-1-3-4-5-8-5a8 8 0 0 0-8 7m0 0-2-3m2 3 3-2m-3 4c1 3 4 5 8 5a8 8 0 0 0 8-7m0 0 2 3m-2-3-3 2"/></svg>Auto orbit</button>
+<button class="action" id="driver" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="m3.5 9 6.5 2m4 0 6.5-2M11 14l-2 6m4-6 2 6"/></svg>Driver view</button>
+<button class="action" id="reset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7m-2-7V5m0 6h6"/><path d="M12 8v4l3 2"/></svg>Reset view</button>
+</div>
+</div>
+</footer>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(33,1,.025,120);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.16;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.domElement.setAttribute('aria-label','Veyra S6. Drag to inspect the car. Use the arrow keys to rotate and plus or minus to zoom.');
+renderer.domElement.tabIndex=0;
+stage.prepend(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.075;
+controls.enablePan=false;
+controls.minPolarAngle=.12;
+controls.maxPolarAngle=Math.PI*.489;
+controls.autoRotateSpeed=1.05;
+controls.rotateSpeed=.7;
+controls.zoomSpeed=.85;
+
+const PI=Math.PI,TAU=2*PI;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mix=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const smooth=t=>(t=clamp(t),t*t*(3-2*t));
+const sq=x=>x*x;
+const car=new THREE.Group();
+scene.add(car);
+const mat=(color,metalness=0,roughness=.5,other={})=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide,...other});
+const paint=new THREE.MeshPhysicalMaterial({color:0x126681,metalness:.68,roughness:.23,clearcoat:1,clearcoatRoughness:.105,side:THREE.DoubleSide});
+const black=mat(0x101519,.3,.29);
+const shadow=mat(0x050709,.05,.8);
+const seam=mat(0x071218,.15,.4);
+const rubber=mat(0x17191b,.02,.79);
+const tread=mat(0x090c0e,0,.86);
+const alloy=mat(0x9ba3aa,.92,.235);
+const polished=mat(0xd1d9dd,.94,.15);
+const graphite=mat(0x30383f,.83,.285);
+const ceramic=mat(0x54585a,.72,.53);
+const red=mat(0xc44225,.5,.28);
+const leather=mat(0x24292c,.03,.67);
+const upholstery=mat(0x914c32,.02,.63);
+const saddle=mat(0xb96f47,.03,.56);
+const stitch=mat(0xd69f79,.04,.62);
+const textile=mat(0x15191c,0,.93);
+const glass=new THREE.MeshPhysicalMaterial({color:0x496574,metalness:.18,roughness:.095,clearcoat:1,clearcoatRoughness:.07,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});
+const windshield=glass.clone();windshield.opacity=.245;
+const smoked=mat(0x111c25,.58,.15);
+const led=mat(0xe0f8ff,.12,.12,{emissive:0xb7edff,emissiveIntensity:3.6});
+const tail=mat(0xb51619,.18,.21,{emissive:0xff1010,emissiveIntensity:2.8});
+const amber=mat(0xff912e,.15,.24,{emissive:0xff6010,emissiveIntensity:.7});
+const screen=mat(0x08171e,.16,.26,{emissive:0x123340,emissiveIntensity:.55});
+const instrument=mat(0x80e8f2,.1,.29,{emissive:0x36c8dd,emissiveIntensity:1.8});
+
+function mesh(g,m,parent=car,cast=true){
+ const o=new THREE.Mesh(g,m);parent.add(o);
+ o.castShadow=cast&&!m.transparent;o.receiveShadow=!m.transparent;
+ return o;
+}
+function group(parent=car){const g=new THREE.Group();parent.add(g);return g}
+function box(parent,m,x,y,z,w,h,d,r=0){
+ const g=r?new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2,h/2,d/2)):new THREE.BoxGeometry(w,h,d);
+ const o=mesh(g,m,parent);o.position.set(x,y,z);return o;
+}
+function ball(parent,m,x,y,z,a,b,c){
+ const o=mesh(new THREE.SphereGeometry(1,28,16),m,parent);
+ o.scale.set(a,b,c);o.position.set(x,y,z);return o;
+}
+function cylinder(parent,m,x,y,z,r,depth,axis='x',segments=48){
+ const o=mesh(new THREE.CylinderGeometry(r,r,depth,segments),m,parent);
+ o.position.set(x,y,z);
+ if(axis==='x')o.rotation.z=PI/2;
+ if(axis==='z')o.rotation.x=PI/2;
+ return o;
+}
+function torus(parent,m,x,y,z,r,t,axis='x',segments=64){
+ const o=mesh(new THREE.TorusGeometry(r,t,10,segments),m,parent);
+ o.position.set(x,y,z);
+ if(axis==='x')o.rotation.y=PI/2;
+ if(axis==='y')o.rotation.x=PI/2;
+ return o;
+}
+function surface(parent,m,nu,nv,fn,cast=true){
+ const verts=[],idx=[];
+ for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+  const p=fn(i/nu,j/nv);verts.push(p.x,p.y,p.z);
+  if(i<nu&&j<nv){
+   const k=i*(nv+1)+j;
+   idx.push(k,k+nv+1,k+1,k+1,k+nv+1,k+nv+2);
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();
+ return mesh(g,m,parent,cast);
+}
+function pipe(parent,m,points,r=.006,closed=false,n=0,sides=7){
+ const curve=new THREE.CatmullRomCurve3(points,closed,'centripetal');
+ const g=new THREE.TubeGeometry(curve,n||Math.max(8,points.length*2),r,sides,closed);
+ return mesh(g,m,parent,r>.008);
+}
+function path(parent,m,n,fn,r=.006,closed=false){
+ const pts=[];for(let i=0;i<=(closed?n-1:n);i++)pts.push(fn(i/n));
+ return pipe(parent,m,pts,r,closed,n*2);
+}
+function beam(parent,m,a,b,r,segments=10){
+ const d=b.clone().sub(a),o=cylinder(parent,m,0,0,0,r,d.length(),'y',segments);
+ o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o;
+}
+function latheX(parent,m,profile,n=96){
+ const pts=profile.map(p=>new THREE.Vector2(p[1],p[0]));
+ const o=mesh(new THREE.LatheGeometry(pts,n),m,parent);o.rotation.z=-PI/2;return o;
+}
+function spline(knots){
+ return x=>{
+  if(x<=knots[0][0])return knots[0][1];
+  let i=0;while(i<knots.length-2&&x>knots[i+1][0])i++;
+  const a=knots[i],b=knots[i+1],prev=knots[Math.max(0,i-1)],next=knots[Math.min(knots.length-1,i+2)];
+  const h=b[0]-a[0],t=clamp((x-a[0])/h);
+  const slope=(p,q,r)=>{
+   let u=(q[1]-p[1])/(q[0]-p[0]||1),v=(r[1]-q[1])/(r[0]-q[0]||1);
+   if(p===q)return v;if(q===r)return u;
+   return u*v<=0?0:2*u*v/(u+v);
+  };
+  const m0=slope(prev,a,b)*h,m1=slope(a,b,next)*h;
+  return (2*t*t*t-3*t*t+1)*a[1]+(t*t*t-2*t*t+t)*m0+(-2*t*t*t+3*t*t)*b[1]+(t*t*t-t*t)*m1;
+ };
+}
+
+// A procedural photographic softbox environment, used only for reflections.
+const studio=new THREE.Scene();
+studio.background=new THREE.Color(0x687681);
+function softbox(x,y,z,w,h,power,target=V(0,0,0)){
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(power,power,power),side:THREE.DoubleSide}));
+ o.position.set(x,y,z);o.lookAt(target);studio.add(o);
+}
+softbox(-3,5,.3,3.5,9,5);
+softbox(4,4,-1,2,8,4);
+softbox(0,5,4,6,2,3);
+softbox(-5,1,-1,1.2,7,2.8);
+softbox(4,1.9,3,5,.45,3.2);
+softbox(0,2,-6,7,3,2.6);
+softbox(0,-3,0,18,18,.32);
+const pmrem=new THREE.PMREMGenerator(renderer);
+const envTarget=pmrem.fromScene(studio,.025,.1,40);
+scene.environment=envTarget.texture;
+pmrem.dispose();
+studio.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
+scene.background=new THREE.Color(0xe9edef);
+scene.fog=new THREE.FogExp2(0xe9edef,.031);
+scene.add(new THREE.HemisphereLight(0xf5f9ff,0xb5c1ca,.95));
+function sunlight(x,y,z,color,intensity,shadows=false){
+ const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);
+ if(shadows){
+  l.castShadow=true;l.shadow.mapSize.set(2048,2048);
+  Object.assign(l.shadow.camera,{left:-4.5,right:4.5,top:4.5,bottom:-4.5,near:.1,far:20});
+  l.shadow.normalBias=.013;l.shadow.bias=-.0002;l.shadow.radius=3;
+ }
+ return l;
+}
+sunlight(3.5,7,4,0xfff7ec,2.2,true);
+sunlight(-4,3,-4,0xd4e8ff,1.45);
+sunlight(1,4,-5,0xffffff,.65);
+const floor=mesh(new THREE.PlaneGeometry(200,200),mat(0xcbd2d6,.03,.83),scene,false);
+floor.rotation.x=-PI/2;floor.position.y=-.003;
+function contact(x,z,w,d,alpha,y=.001){
+ const material=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,uniforms:{opacity:{value:alpha}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 vUv;uniform float opacity;void main(){vec2 p=abs(vUv*2.-1.);float f=pow(p.x,2.6)+pow(p.y,2.6);gl_FragColor=vec4(.025,.035,.045,opacity*(1.-smoothstep(.03,1.,f)));}`
+ });
+ const o=mesh(new THREE.PlaneGeometry(w,d),material,scene,false);
+ o.rotation.x=-PI/2;o.position.set(x,y,z);o.receiveShadow=false;
+}
+contact(0,0,3.15,5.85,.31);
+contact(0,-.03,2.42,4.95,.41,.002);
+for(const s of [-1,1])for(const z of [-1.47,1.47])contact(s*.875,z,.62,.86,.74,.004);
+
+// Body sections: longitudinal curves define width, crown, haunch and belt line.
+const width=spline([[-2.33,.912],[-2.12,.978],[-1.52,1.018],[-1.1,.996],[-.65,.95],[0,.922],[.7,.961],[1.43,1.006],[1.78,.988],[2.1,.942],[2.33,.86]]);
+const crown=spline([[-2.33,.75],[-2.12,.792],[-1.72,.806],[-1.2,.812],[0,.8],[.94,.802],[1.23,.771],[1.68,.711],[2.04,.65],[2.33,.574]]);
+const haunch=spline([[-2.33,.756],[-2.05,.851],[-1.5,.962],[-1.17,.94],[-.82,.882],[-.18,.836],[.45,.826],[.85,.861],[1.47,.94],[1.78,.899],[2.09,.778],[2.33,.635]]);
+const roofH=spline([[-1.72,.806],[-1.55,.897],[-1.15,1.167],[-.82,1.316],[-.52,1.361],[-.18,1.365],[.065,1.333],[.28,1.255],[.58,1.057],[.94,.802]]);
+const rearDoor=-.89,frontDoor=.89,backGlass=-1.72,frontGlass=.94;
+const shoulder=.855;
+const endWarp=(z,u)=>z-Math.sign(z)*(.195*sq(u))*smooth((Math.abs(z)-1.82)/.51);
+const belt=z=>haunch(z)-.086;
+function topY(z,u){
+ u=Math.abs(u);
+ if(u<=shoulder){
+  const f=u/shoulder;
+  return mix(crown(z),haunch(z),smooth(f))+.011*Math.sin(PI*f)
+   -.017*Math.exp(-sq((f-.64)/.155))*smooth((z-.8)/.6);
+ }
+ const t=(u-shoulder)/(1-shoulder);
+ return haunch(z)-.086*(1-Math.sqrt(Math.max(0,1-t*t)));
+}
+function top(z,u,s=1,offset=0){
+ return V(s*width(z)*u,topY(z,u)+offset,endWarp(z,u));
+}
+function sideX(z,y){
+ const b=belt(z),t=clamp((b-y)/(b-.145));
+ const waist=Math.exp(-sq((z+.04)/.88));
+ const arch=Math.exp(-sq((Math.abs(z)-1.47)/.6));
+ return width(z)+.012*Math.sin(PI*t)-(.036+.044*waist)*smooth(t)
+  -.047*waist*Math.sin(PI*t)*Math.sin(PI*t)
+  +.012*arch*Math.sin(t*PI);
+}
+function side(z,y,s,offset=0){return V(s*(sideX(z,y)+offset),y,endWarp(z,1))}
+function archBottom(z){
+ const d=Math.abs(Math.abs(z)-1.47);
+ return d<=.414?.365+Math.sqrt(Math.max(0,sq(.414)-sq(d))):.145;
+}
+function sideSection(s,z0,z1,low,high,parent=car,m=paint,n=36){
+ surface(parent,m,n,12,(u,v)=>{
+  const z=mix(z0,z1,u),a=low(z),b=high(z);
+  return side(z,mix(a,b,v),s);
+ });
+}
+function topSection(s,z0,z1,u0,u1,parent=car,m=paint,n=32){
+ surface(parent,m,n,16,(a,b)=>top(mix(z0,z1,a),mix(u0,u1,b),s));
+}
+const doors=[];
+const doorBottom=z=>.26+.028*sq(z/.89);
+for(const s of [-1,1]){
+ // Hood, luggage deck and fixed quarter skins.
+ topSection(s,-2.33,backGlass,0,shoulder,car,paint,32);
+ topSection(s,frontGlass,2.33,0,shoulder,car,paint,50);
+ topSection(s,-2.33,rearDoor,shoulder,1,car,paint,52);
+ topSection(s,frontDoor,2.33,shoulder,1,car,paint,52);
+ sideSection(s,-2.33,-1.884,()=>.145,belt);
+ sideSection(s,-1.884,-1.056,archBottom,belt,car,paint,84);
+ sideSection(s,-1.056,rearDoor,()=>.145,belt);
+ sideSection(s,frontDoor,1.056,()=>.145,belt);
+ sideSection(s,1.056,1.884,archBottom,belt,car,paint,84);
+ sideSection(s,1.884,2.33,()=>.145,belt);
+ sideSection(s,rearDoor,frontDoor,()=>.145,doorBottom);
+ // The rolled lips and dark inner fender liners follow the wheel openings.
+ for(const wz of [-1.47,1.47]){
+  const archPoint=(a,r=.414)=>{const z=wz+Math.cos(a)*r,y=.365+Math.sin(a)*r;return side(z,y,s,.004)};
+  surface(car,paint,64,4,(u,v)=>{
+   const a=PI*u,p=archPoint(a,.414+.029*v);
+   p.x+=s*.013*Math.sin(PI*v);return p;
+  });
+  surface(car,shadow,64,5,(u,v)=>{
+   const p=archPoint(PI*u);p.x=mix(p.x,s*.675,v);return p;
+  });
+  path(car,black,52,t=>archPoint(t*PI,.413),.008);
+  for(const k of [-1,1]){
+   const z=wz+k*.414;
+   surface(car,shadow,5,3,(u,v)=>{
+    const p=side(z,mix(.145,.365,u),s);
+    p.x=mix(p.x,s*.675,v);return p;
+   });
+   path(car,black,4,t=>side(z,mix(.145,.365,t),s,.002),.007);
+  }
+  cylinder(car,shadow,s*.688,.365,wz,.405,.025,'x',72);
+ }
+ // Fixed sill and undercut carbon blade.
+ surface(car,black,56,5,(u,v)=>{
+  const z=mix(-1.05,1.05,u),y=.128+.055*v+.013*sq(z);
+  return V(s*(sideX(z,.16)+.027+.017*Math.sin(v*PI)),y,z);
+ });
+ path(car,graphite,40,t=>{let z=mix(-1.02,1.02,t);return side(z,.194,s,.016)},.009);
+ // Door opening return, sill and pillar structure.
+ surface(car,leather,38,5,(u,v)=>{
+  const z=mix(rearDoor,frontDoor,u),p=side(z,doorBottom(z),s);
+  p.x=mix(p.x,s*.615,v);p.y-=.012*v;return p;
+ });
+ for(const z of [rearDoor,frontDoor]){
+  surface(car,leather,12,5,(u,v)=>{
+   const p=side(z,mix(doorBottom(z),belt(z),u),s);
+   p.x=mix(p.x,s*.64,v);return p;
+  });
+ }
+ const pivot=group(),door=group(pivot);
+ pivot.position.set(s*.879,.365,.866);door.position.copy(pivot.position).multiplyScalar(-1);
+ doors.push({pivot,s});
+ sideSection(s,rearDoor+.004,frontDoor-.004,z=>doorBottom(z)+.005,belt,door,paint,56);
+ topSection(s,rearDoor+.004,frontDoor-.004,shoulder,1,door,paint,54);
+ path(door,seam,42,t=>{
+  const z=mix(rearDoor,frontDoor,t);return side(z,doorBottom(z)+.003,s,.001);
+ },.004);
+ for(const z of [rearDoor+.002,frontDoor-.002]){
+  path(door,seam,16,t=>side(z,mix(doorBottom(z),belt(z),t),s,.002),.0042);
+  path(door,seam,12,t=>top(z,mix(1,shoulder,t),s,.002),.0042);
+  surface(door,paint,15,4,(u,v)=>{
+   const p=side(z,mix(doorBottom(z),belt(z),u),s);
+   p.x-=s*.101*v;return p;
+  });
+ }
+ // Interior door card, upper roll, arm rest and handle.
+ surface(door,leather,32,12,(u,v)=>{
+  const z=mix(rearDoor+.006,frontDoor-.006,u);
+  const y=mix(doorBottom(z)+.003,haunch(z)-.014,v);
+  return V(s*(sideX(z,y)-.106-.025*Math.sin(v*PI)),y,z);
+ });
+ surface(door,upholstery,32,6,(u,v)=>{
+  const z=mix(-.79,.76,u),y=.43+.205*v+.016*Math.sin(PI*u);
+  return V(s*(sideX(z,y)-.141),y,z);
+ });
+ path(door,leather,32,t=>{
+  const z=mix(rearDoor,frontDoor,t);return V(s*(width(z)*shoulder+.012),haunch(z)-.021,z);
+ },.028);
+ box(door,leather,s*.783,.475,-.05,.105,.067,.68,.028);
+ box(door,polished,s*.779,.662,.164,.025,.024,.155,.011);
+ // Flush exterior handle.
+ const hz=-.607,hy=belt(hz)-.063;
+ box(door,seam,s*(sideX(hz,hy)+.003),hy,hz,.018,.036,.186,.014).rotation.y=s*.055;
+ box(door,graphite,s*(sideX(hz,hy)+.015),hy+.002,hz,.012,.018,.147,.008).rotation.y=s*.055;
+ // Lower door sculpture and rearward air extractor.
+ surface(door,black,18,8,(u,v)=>{
+  const z=mix(-.834,-.36,u),y=.33+.065*u+(.24*(1-u)+.005)*v;
+  return side(z,y,s,.005);
+ });
+ path(door,graphite,25,t=>{
+  const z=mix(-.834,-.36,t);return side(z,.33+.065*t+.24*(1-t)+.005,s,.009);
+ },.007);
+ for(let j=0;j<3;j++){
+  path(door,graphite,12,t=>{
+   const z=-.805+t*(.28-j*.07);return side(z,.354+j*.044+.033*t,s,.011);
+  },.005);
+ }
+ // Sculpted rear-view mirror on an aerodynamic post.
+ beam(door,black,V(s*.827,.813,.618),V(s*.995,.922,.565),.025);
+ beam(door,graphite,V(s*.86,.824,.657),V(s*1.02,.908,.57),.017);
+ const mir=group(door);mir.position.set(s*1.064,.934,.55);mir.rotation.y=s*.21;
+ ball(mir,paint,0,.012,0,.142,.056,.083);
+ ball(mir,black,0,-.012,-.018,.142,.048,.079);
+ ball(mir,alloy,0,.002,-.078,.122,.038,.012);
+ path(mir,led,15,t=>V(s*mix(-.055,.112,t),.006,.065-.03*sq(t)),.003);
+ // Hood panel gap and inset tension ridge.
+ path(car,seam,45,t=>{
+  const z=mix(.955,2.274,t);return top(z,.684-.188*t+.018*Math.sin(t*PI),s,.002);
+ },.0036);
+ path(car,paint,42,t=>{
+  const z=mix(1.02,2.14,t);return top(z,.585-.16*t,s,.002);
+ },.006);
+ path(car,seam,24,t=>top(.958,mix(.004,.682,t),s,.002),.003);
+ // Stationary rear air outlets.
+ for(let j=0;j<3;j++){
+  path(car,black,14,t=>top(-1.856-j*.061,.33+.36*t,s,.004),.009);
+ }
+}
+box(car,shadow,0,.185,0,1.38,.115,4.07,.05);
+box(car,textile,0,.279,0,1.43,.064,1.98,.03);
+
+// Glasshouse with a continuously rounded canopy and narrow roof rails.
+function canopyInfo(z){
+ const h=roofH(z),base=haunch(z),lift=clamp((h-crown(z))/.545);
+ return {h,base,lift,edgeY:h+(base-crown(z))*(1-lift)-.052*lift,
+  edgeX:width(z)*shoulder-.171*lift};
+}
+function canopy(z,u,s=1,offset=0){
+ const q=canopyInfo(z);
+ return V(s*q.edgeX*u,mix(q.h,q.edgeY,Math.pow(u,2.7))+offset,z);
+}
+function windowPoint(z,t,s,offset=0){
+ const q=canopyInfo(z);
+ return V(s*(mix(width(z)*shoulder,q.edgeX,t)+.018*Math.sin(PI*t)*q.lift+offset),mix(q.base,q.edgeY,t),z);
+}
+for(const s of [-1,1]){
+ surface(car,paint,40,18,(u,v)=>canopy(mix(-.807,.072,u),v,s));
+ surface(car,windshield,42,20,(u,v)=>canopy(mix(.072,frontGlass,u),v,s),false);
+ surface(car,glass,44,20,(u,v)=>canopy(mix(backGlass,-.807,u),v,s),false);
+ for(const [a,b] of [[backGlass,-.806],[.07,frontGlass]]){
+  path(car,black,32,t=>canopy(mix(a,b,t),1,s),.026);
+  path(car,paint,32,t=>canopy(mix(a,b,t),1,s,.012),.021);
+ }
+ path(car,black,32,t=>canopy(mix(-.82,.08,t),1,s),.019);
+ path(car,paint,32,t=>canopy(mix(-.82,.08,t),.986,s,.004),.021);
+ for(const z of [-.807,.072,backGlass,frontGlass]){
+  path(car,black,24,t=>canopy(z,t,s,.002),z===backGlass||z===frontGlass?.011:.008);
+ }
+ const door=doors.find(d=>d.s===s).pivot.children[0];
+ for(const [a,b,parent] of [[backGlass,rearDoor,car],[rearDoor+.006,frontDoor-.006,door],[frontDoor,frontGlass,car]]){
+  surface(parent,glass,36,12,(u,v)=>windowPoint(mix(a,b,u),v,s),false);
+  path(parent,black,32,t=>windowPoint(mix(a,b,t),0,s),.014);
+  path(parent,graphite,32,t=>windowPoint(mix(a,b,t),0,s,.008),.005);
+ }
+ path(door,black,42,t=>windowPoint(mix(rearDoor+.006,frontDoor-.006,t),1,s),.009);
+ for(const z of [rearDoor+.006,frontDoor-.006]){
+  path(door,black,16,t=>windowPoint(z,t,s),.013);
+ }
+ // Solid flyback shoulders enclosing the quarter glass.
+ surface(car,paint,24,8,(u,v)=>{
+  const z=mix(backGlass,-.88,u);
+  return windowPoint(z,mix(0,.08+.58*(1-u),v),s,.004);
+ });
+ path(car,black,18,t=>windowPoint(rearDoor-.012,t,s),.023);
+ // Inner B pillar and roof lining.
+ path(car,leather,20,t=>windowPoint(rearDoor-.018,t,s,-.027),.03);
+ surface(car,leather,20,8,(u,v)=>{
+  const p=canopy(mix(-.805,.067,u),v,s,-.033);p.x*=.987;return p;
+ });
+}
+// Cabin bulkheads and dashboard close the underside of the glass.
+box(car,leather,0,.558,-.97,1.52,.57,.18,.055);
+surface(car,leather,24,12,(u,v)=>{
+ const z=mix(-1.72,-.96,u),x=mix(-1,1,v);
+ return V(x*width(z)*shoulder,topY(z,Math.abs(x)*shoulder)-.017,z);
+});
+surface(car,leather,24,12,(u,v)=>{
+ const z=mix(.645,.947,u),x=mix(-1,1,v);
+ return V(x*width(z)*shoulder,topY(z,Math.abs(x)*shoulder)-.018,z);
+});
+box(car,leather,0,.599,.799,1.55,.36,.22,.06);
+box(car,leather,0,.704,.604,1.54,.16,.405,.071);
+path(car,saddle,48,t=>V(mix(-.735,.735,t),.746-.038*sq(2*t-1),.428+.055*sq(2*t-1)),.012);
+box(car,graphite,0,.625,.439,1.41,.036,.034,.012);
+for(const s of [-1,1]){
+ const seat=group();seat.position.set(s*.391,0,-.315);
+ box(seat,black,0,.335,0,.494,.091,.585,.04);
+ box(seat,upholstery,0,.414,.02,.476,.115,.55,.053);
+ box(seat,saddle,0,.455,.055,.333,.069,.429,.032);
+ for(const k of [-1,1]){
+  const sideBolster=box(seat,upholstery,k*.201,.49,.01,.096,.127,.495,.047);
+  sideBolster.rotation.z=k*.15;
+  path(seat,stitch,20,t=>V(k*.15,.493+.005*Math.cos(t*PI),mix(-.142,.233,t)),.0025);
+ }
+ const back=group(seat);back.position.set(0,.445,-.207);back.rotation.x=-.17;
+ box(back,black,0,.305,-.05,.47,.657,.115,.055);
+ box(back,upholstery,0,.292,.001,.465,.59,.125,.06);
+ box(back,saddle,0,.288,.063,.303,.484,.055,.026);
+ for(const k of [-1,1]){
+  const bolster=box(back,upholstery,k*.189,.294,.073,.109,.522,.141,.052);
+  bolster.rotation.z=-k*.075;
+  path(back,stitch,18,t=>V(k*(.137+.017*t),mix(.089,.483,t),.098),.0028);
+ }
+ for(let j=0;j<6;j++){
+  const y=.12+j*.061;
+  path(back,upholstery,10,t=>V(mix(-.133,.133,t),y+.005*Math.sin(PI*t),.092),.0034);
+ }
+ box(back,upholstery,0,.666,-.008,.297,.212,.128,.057);
+ box(back,saddle,0,.667,.049,.232,.157,.043,.021);
+ for(const k of [-1,1])cylinder(back,polished,k*.075,.57,-.025,.008,.125,'y',12);
+ // Seat belts, buckle and carpet mats.
+ path(car,black,12,t=>V(s*mix(.705,.636,t),mix(.98,.334,t),mix(-.754,-.413,t)),.017);
+ box(car,red,s*.173,.424,-.334,.037,.054,.056,.009);
+ box(car,textile,s*.39,.318,.236,.49,.012,.608,.006);
+ // Outer round air vents.
+ cylinder(car,black,s*.644,.684,.41,.058,.037,'z');
+ torus(car,alloy,s*.644,.684,.388,.053,.005,'z');
+ for(let k=-2;k<=2;k++)box(car,graphite,s*.644,.684+k*.015,.387,.081,.005,.01);
+}
+// Center tunnel, selector and switchgear.
+box(car,leather,0,.415,-.028,.293,.226,1.244,.059);
+box(car,graphite,0,.529,.074,.242,.033,.665,.015);
+box(car,upholstery,0,.553,-.399,.25,.088,.376,.04);
+box(car,black,0,.557,.023,.15,.023,.221,.011);
+box(car,alloy,0,.591,.009,.055,.083,.074,.023).rotation.x=.26;
+box(car,black,0,.63,.018,.076,.052,.094,.024);
+for(const s of [-1,1]){
+ path(car,alloy,16,t=>V(s*.124,.541,mix(-.226,.397,t)),.005);
+ for(let i=0;i<4;i++)box(car,black,s*.095,.556,-.129+i*.064,.03,.013,.042,.005);
+}
+cylinder(car,graphite,0,.559,-.173,.047,.025,'y');
+torus(car,polished,0,.572,-.173,.041,.003,'y');
+const display=group();display.position.set(-.034,.689,.389);display.rotation.x=-.11;
+box(display,black,0,0,0,.336,.172,.03,.014);
+box(display,screen,0,0,-.017,.308,.143,.008,.004);
+for(let i=0;i<4;i++){
+ box(display,instrument,.099-i*.063,.044,-.023,.041,.004,.002);
+}
+for(let i=0;i<5;i++){
+ const x=-.112+i*.053;box(display,graphite,x,-.017,-.023,.036,.049,.002);
+ box(display,instrument,x,-.034,-.025,.023,.003,.002);
+}
+for(let i=0;i<3;i++){
+ cylinder(car,black,-.095+i*.095,.562,.375,.028,.022,'z');
+ torus(car,alloy,-.095+i*.095,.562,.361,.025,.003,'z');
+}
+// Driver instrumentation and steering assembly.
+const dash=group();dash.position.set(.39,.77,.407);
+box(dash,black,0,0,0,.414,.192,.153,.045);
+box(dash,screen,0,.001,-.079,.363,.147,.008,.004);
+for(const s of [-1,1]){
+ const cx=s*.089;
+ torus(dash,graphite,cx,0,-.086,.062,.005,'z',48);
+ for(let i=0;i<25;i++){
+  const a=mix(-2.27,2.27,i/24),r=.053;
+  const tick=box(dash,i>20?red:instrument,cx+Math.sin(a)*r,Math.cos(a)*r,-.088,.0023,i%5===0?.011:.005,.002);
+  tick.rotation.z=-a;
+ }
+ const a=s>0?-.95:-1.5;
+ beam(dash,tail,V(cx,0,-.092),V(cx+.047*Math.sin(a),.047*Math.cos(a),-.092),.0022,6);
+ cylinder(dash,graphite,cx,0,-.094,.007,.004,'z',16);
+}
+box(dash,instrument,0,.028,-.088,.031,.003,.002);
+box(dash,instrument,0,.016,-.088,.021,.003,.002);
+beam(car,black,V(.39,.68,.413),V(.39,.758,.181),.051);
+const steering=group();steering.position.set(.39,.765,.164);steering.rotation.x=-.24;
+path(steering,leather,72,t=>{
+ const a=t*TAU;return V(.174*Math.cos(a),Math.max(-.143,.174*Math.sin(a)),0);
+},.018,true);
+path(steering,stitch,72,t=>{
+ const a=t*TAU;return V(.162*Math.cos(a),Math.max(-.132,.162*Math.sin(a)),-.01);
+},.0016,true);
+for(const s of [-1,1]){
+ const spoke=box(steering,graphite,s*.09,-.004,0,.151,.043,.024,.011);spoke.rotation.z=s*.125;
+ box(steering,black,s*.086,.002,-.017,.055,.032,.013,.005);
+ for(let i=0;i<3;i++)box(steering,alloy,s*.086,-.007+i*.009,-.025,.021,.002,.002);
+ box(steering,alloy,s*.115,.023,.035,.024,.099,.012,.005);
+}
+box(steering,graphite,0,-.09,.002,.04,.115,.024,.01);
+box(steering,leather,0,0,-.02,.131,.111,.052,.025);
+path(steering,alloy,4,t=>V(mix(-.031,.031,t),-.012+.038*Math.abs(t-.5),-.047),.003);
+box(steering,saddle,0,.174,0,.014,.037,.036,.006);
+for(let i=0;i<2;i++){
+ const p=box(car,alloy,.327+i*.122,.368,.637,.061,.088,.02,.008);p.rotation.x=-.35;
+ for(let j=0;j<3;j++)box(car,black,.327+i*.122,.348+j*.019,.621,.047,.005,.005);
+}
+// Wipers and rear-view mirror.
+for(const s of [-1,1]){
+ path(car,black,18,t=>canopy(.872-.045*Math.sin(PI*t),mix(.05,.81,t),s,.009),.006);
+ beam(car,graphite,canopy(.912,.32,s,.01),canopy(.838,.54,s,.014),.005);
+}
+beam(car,black,V(0,1.293,.133),V(0,1.188,.227),.009);
+box(car,black,0,1.178,.224,.23,.062,.034,.016);
+box(car,alloy,0,1.178,.205,.212,.048,.006,.003);
+
+// Front and rear fascia surfaces.
+function face(sign,u,y,offset=0){
+ const z=sign*2.33,w=width(z);
+ const topHeight=topY(z,Math.abs(u));
+ const f=clamp((y-.145)/(topHeight-.145));
+ const x=u*mix(sideX(z,y),w,smooth(f));
+ const actualZ=endWarp(z,u)+sign*(.026*Math.sin(PI*f)*(1-.3*Math.abs(u))+offset);
+ return V(x,y,actualZ);
+}
+for(const sign of [-1,1]){
+ surface(car,paint,80,18,(a,b)=>{
+  const u=mix(-1,1,a);return face(sign,u,mix(.145,topY(sign*2.33,Math.abs(u)),b));
+ });
+ surface(car,black,70,6,(a,b)=>{
+  const u=mix(-1.025,1.025,a),p=face(sign,u,.149,.021);
+  p.y=mix(.117,.149,b);p.z+=sign*.036*(1-b);
+  return p;
+ });
+ surface(car,graphite,64,3,(a,b)=>{
+  const u=mix(-1.023,1.023,a),p=face(sign,u,.132,.04);
+  p.z-=sign*.254*b;p.y-=.012*b;return p;
+ });
+}
+function fasciaPatch(sign,s,m,x0,x1,x2,x3,y0,y1,depth=.012,n=24){
+ return surface(car,m,n,10,(u,v)=>{
+  const l=mix(x0,x2,v),r=mix(x1,x3,v);
+  const p=mix(l,r,u),y=mix(y0,y1,v);
+  return face(sign,s*p,y,depth);
+ });
+}
+function fasciaLine(sign,s,m,x0,y0,x1,y1,r=.007,depth=.023){
+ return path(car,m,20,t=>face(sign,s*mix(x0,x1,t),mix(y0,y1,t),depth),r);
+}
+// Deep central radiused mouth, cooling fins and a fine grille.
+surface(car,shadow,50,16,(u,v)=>{
+ const k=mix(-1,1,u),a=mix(.554,.403,smooth(v));
+ return face(1,k*a,.193+.303*v-.016*sq(k)*v,.013);
+});
+for(let j=0;j<8;j++){
+ const v=(j+.65)/8,a=mix(.55,.402,smooth(v));
+ path(car,graphite,36,t=>{
+  const k=mix(-1,1,t);return face(1,k*a,.193+.303*v-.016*sq(k)*v,.021);
+ },.0045);
+}
+for(let j=-14;j<=14;j++){
+ const u=j*.035;
+ const h=.292*clamp((.558-Math.abs(u))/.152);
+ if(h>.008)fasciaLine(1,1,black,u,.196,u,.196+h,.003,.022);
+}
+for(const s of [-1,1]){
+ path(car,graphite,24,t=>face(1,s*mix(.554,.403,smooth(t)),.193+.287*t,.027),.012);
+ fasciaLine(1,s,graphite,0,.496,.403,.48,.009);
+ fasciaLine(1,s,graphite,0,.192,.554,.193,.011);
+ fasciaPatch(1,s,shadow,.609,.907,.55,.932,.214,.507,.016);
+ for(let j=0;j<4;j++){
+  const v=(j+1)/5;
+  fasciaLine(1,s,graphite,mix(.609,.55,v),.214+.293*v,mix(.907,.932,v),.214+.293*v,.012,.028);
+ }
+ fasciaLine(1,s,black,.61,.215,.55,.508,.012);
+ fasciaLine(1,s,black,.908,.215,.933,.508,.012);
+ fasciaLine(1,s,black,.55,.508,.933,.508,.01);
+ fasciaLine(1,s,graphite,.607,.214,.91,.214,.012);
+ // Body-colored floating aero tusks between the intakes.
+ surface(car,paint,15,5,(u,v)=>{
+  const y=mix(.175,.525,u);
+  const x=mix(.563,.474,u)+.053*v;
+  return face(1,s*x,y,.036+.018*Math.sin(v*PI));
+ });
+}
+// Lighting signature: recessed swept lens pockets, twin blades and three projector modules.
+function lensPoint(s,t,v,off=.012){
+ const u=.454+.476*t;
+ const zFront=2.299-.193*t-.035*sq(t);
+ const zBack=2.19-.391*t-.037*Math.sin(t*PI);
+ const z=mix(zFront,zBack,v);
+ const p=top(z,u,s,off);
+ return p;
+}
+for(const s of [-1,1]){
+ surface(car,smoked,38,14,(u,v)=>lensPoint(s,u,v,.009));
+ for(const v of [0,1])path(car,black,36,t=>lensPoint(s,t,v,.012),.007);
+ for(const t of [0,1])path(car,black,12,v=>lensPoint(s,t,v,.012),.006);
+ path(car,led,42,t=>lensPoint(s,.035+.923*t,.145+.065*Math.sin(t*PI),.025),.009);
+ path(car,led,10,t=>lensPoint(s,.958,.145+.62*t,.025),.009);
+ path(car,led,32,t=>lensPoint(s,.285+.618*t,.765-.18*t,.023),.006);
+ for(let j=0;j<3;j++){
+  const t=.214+j*.191;
+  const p=lensPoint(s,t,.474,.021);
+  const lamp=ball(car,graphite,p.x,p.y,p.z,.044,.012,.032);
+  lamp.rotation.z=s*.16;
+  const c=ball(car,led,p.x,p.y+.009,p.z+.004,.026,.007,.016);
+  c.rotation.z=s*.16;
+ }
+ path(car,amber,12,t=>lensPoint(s,.98,.19+.55*t,.023),.004);
+ // Front corner reflectors.
+ path(car,amber,10,t=>side(1.956+.12*t,.558-.025*t,s,.004),.006);
+}
+// Rear valance, full-width lighting recess, and suspended red bars.
+surface(car,smoked,64,12,(u,v)=>{
+ const x=mix(-.949,.949,u);return face(-1,x,mix(.533,.691,v)+.019*sq(x),.013);
+});
+for(const s of [-1,1]){
+ path(car,tail,40,t=>face(-1,s*(.015+.903*t),.635+.027*sq(t),.029),.011);
+ path(car,tail,25,t=>face(-1,s*(.423+.485*t),.575+.043*t,.028),.008);
+ path(car,tail,12,t=>face(-1,s*(.908+.012*t),.618+.044*t,.029),.009);
+ for(let j=0;j<5;j++){
+  const x=.55+.068*j;
+  fasciaLine(-1,s,tail,x,.586+.009*j,x+.041,.615+.005*j,.004,.028);
+ }
+ path(car,tail,20,t=>side(-2.317+.306*t,.68+.05*t,s,.006),.009);
+ fasciaPatch(-1,s,black,.025,.93,.025,.82,.155,.395,.014);
+ for(let j=0;j<5;j++){
+  const y=.198+.033*j;
+  fasciaLine(-1,s,graphite,.09,y,.824,y,.005,.027);
+ }
+ fasciaLine(-1,s,red,.73,.456,.887,.472,.01,.015);
+ const ex=group();ex.position.copy(face(-1,s*.704,.258,.062));
+ ex.rotation.y=-s*.22;
+ cylinder(ex,polished,0,0,0,.088,.138,'z',52).scale.x=1.29;
+ cylinder(ex,shadow,0,0,-.073,.075,.014,'z',52).scale.x=1.29;
+ torus(ex,graphite,0,0,-.083,.072,.007,'z',52).scale.x=1.29;
+}
+for(let j=-3;j<=3;j++){
+ const x=j*.153;
+ const fin=box(car,graphite,x,.139,-2.226,.019,.121,.303,.007);
+ fin.rotation.x=-.11;
+}
+path(car,paint,60,t=>{
+ const x=mix(-.913,.913,t);return top(-2.29,Math.abs(x),Math.sign(x)||1,.024);
+},.019);
+// A restrained deck lip.
+surface(car,paint,60,5,(u,v)=>{
+ const x=mix(-.925,.925,u),p=top(mix(-2.326,-2.224,v),Math.abs(x),Math.sign(x)||1);
+ p.y+=.025*(1-v);return p;
+});
+
+// Wheels, with profiled sidewalls, tread grooves, ventilated discs and forged spokes.
+function spokeGeometry(points,depth){
+ const shape=new THREE.Shape();
+ shape.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
+ shape.closePath();
+ return new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.0025,bevelThickness:.0025,curveSegments:1});
+}
+const spokeG=spokeGeometry([[-.023,.052],[.018,.047],[.025,.117],[.055,.221],[.044,.247],[.026,.237],[.001,.147],[-.016,.12]],.024);
+const forkG=spokeGeometry([[-.016,.099],[.002,.119],[-.026,.23],[-.043,.247],[-.055,.237],[-.046,.215]],.017);
+const accentG=spokeGeometry([[-.009,.066],[.001,.063],[.014,.122],[.041,.225],[.035,.231],[.004,.137]],.003);
+function wheel(s,wz){
+ const w=group();w.position.set(s*.872,.365,wz);
+ if(s<0)w.rotation.y=PI;
+ const wide=wz<0?1.045:1;
+ const profile=[[-.131,.263],[-.142,.286],[-.143,.318],[-.136,.343],[-.116,.357],[-.089,.364],[-.055,.365],[.055,.365],[.089,.364],[.116,.357],[.136,.343],[.143,.318],[.142,.286],[.131,.263],[-.131,.263]].map(([x,y])=>[x*wide,y]);
+ latheX(w,rubber,profile);
+ for(const x of [-.083,-.038,.038,.083])torus(w,tread,x*wide,0,0,.364,.0033);
+ for(const r of [.276,.285,.321,.337])torus(w,r===.285?tread:rubber,.142*wide,0,0,r,.0024);
+ // Directional tread sipes in one indexed mesh.
+ const positions=[],indices=[];
+ for(let i=0;i<68;i++){
+  for(const k of [-1,1]){
+   const a=i*TAU/68;
+   const start=positions.length/3;
+   for(let j=0;j<4;j++){
+    const x=k*(.043+.084*j/3)*wide;
+    const r=.3654-.011*sq(j/3);
+    const ang=a+k*.047*j/3;
+    for(const d of [-.004,.004])positions.push(x,r*Math.sin(ang+d),r*Math.cos(ang+d));
+    if(j<3){const q=start+2*j;indices.push(q,q+1,q+2,q+1,q+3,q+2)}
+   }
+  }
+ }
+ const treadG=new THREE.BufferGeometry();treadG.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));treadG.setIndex(indices);treadG.computeVertexNormals();mesh(treadG,tread,w,false);
+ // Rim barrel, lips and inner polished bead.
+ latheX(w,graphite,[[-.125,.244],[-.125,.264],[.134,.268],[.146,.26],[.143,.244],[-.125,.244]]);
+ torus(w,polished,.143,0,0,.257,.0062);
+ torus(w,black,.14,0,0,.246,.0045);
+ torus(w,alloy,.12,0,0,.241,.004);
+ cylinder(w,ceramic,.061,0,0,.211,.027,'x',80);
+ cylinder(w,graphite,.079,0,0,.091,.03,'x',48);
+ for(const r of [.113,.139,.169,.194,.207])torus(w,alloy,.076,0,0,r,.0012);
+ const holes=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0044,.0044,.0026,7),tread,72);
+ const temp=new THREE.Object3D();
+ let idx=0;
+ for(let i=0;i<24;i++)for(let j=0;j<3;j++){
+  const a=i*TAU/24+j*.064,r=.15+j*.021;
+  temp.position.set(.076,r*Math.sin(a),r*Math.cos(a));temp.rotation.set(0,0,PI/2);temp.updateMatrix();holes.setMatrixAt(idx++,temp.matrix);
+ }
+ w.add(holes);
+ const caliper=group(w);caliper.rotation.x=.24;
+ box(caliper,red,.082,.022,-.177,.066,.151,.063,.023);
+ box(caliper,red,.087,.022,-.155,.06,.107,.064,.018);
+ for(let j=0;j<3;j++)box(caliper,alloy,.117,-.006+.026*j,-.181,.004,.009,.026,.002);
+ // Five split-Y forged spokes, faceted bright edges and a dark center hub.
+ for(let i=0;i<5;i++){
+  const spoke=group(w);spoke.rotation.x=TAU*i/5+.19;
+  const mount=(geo,m,x)=>{
+   const o=mesh(geo,m,spoke);o.rotation.y=PI/2;o.position.x=x;return o;
+  };
+  mount(spokeG,alloy,.106);mount(forkG,graphite,.109);mount(accentG,polished,.133);
+ }
+ cylinder(w,graphite,.128,0,0,.069,.043,'x',48);
+ torus(w,alloy,.152,0,0,.06,.003);
+ cylinder(w,black,.154,0,0,.034,.012,'x',40);
+ torus(w,polished,.161,0,0,.029,.002);
+ for(let i=0;i<5;i++){
+  const a=i*TAU/5;
+  cylinder(w,shadow,.151,.047*Math.cos(a),.047*Math.sin(a),.009,.006,'x',12);
+  cylinder(w,alloy,.156,.047*Math.cos(a),.047*Math.sin(a),.0058,.007,'x',6);
+ }
+ // Small embossed sidewall bars.
+ const marks=new THREE.InstancedMesh(new THREE.BoxGeometry(.0025,.008,.0024),rubber,48);
+ for(let i=0;i<48;i++){
+  const a=TAU*i/48;
+  temp.position.set(.143*wide,.311*Math.cos(a),.311*Math.sin(a));
+  temp.rotation.set(a,0,0);temp.updateMatrix();marks.setMatrixAt(i,temp.matrix);
+ }
+ w.add(marks);
+}
+for(const s of [-1,1])for(const z of [-1.47,1.47])wheel(s,z);
+
+// Ground pools are procedural gradients rather than image-based effects.
+const lampPools=[];
+function lightPool(sign,s){
+ const color=sign===1?0xbceaff:0xff2920;
+ const m=new THREE.ShaderMaterial({
+ transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ uniforms:{tint:{value:new THREE.Color(color)},strength:{value:sign===1?.15:.115}},
+ vertexShader:`varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 p;uniform vec3 tint;uniform float strength;void main(){vec2 q=p*2.-1.;float a=pow(max(0.,1.-dot(q,q)),2.);gl_FragColor=vec4(tint,a*strength);}`
+ });
+ const o=mesh(new THREE.PlaneGeometry(sign===1?1.38:.85,sign===1?2.9:1.22),m,scene,false);
+ o.rotation.x=-PI/2;o.position.set(s*.695,.006,sign*(sign===1?2.9:2.47));lampPools.push(o);
+}
+for(const s of [-1,1]){lightPool(1,s);lightPool(-1,s)}
+
+// Configuration and accessible controls.
+const colors=[
+ ['Tidal blue','#126681'],['Vermilion','#ae2422'],['Glacier','#e4e8e8'],
+ ['Graphite','#333d47'],['Saffron','#d48b17'],['Juniper','#17634f']
+];
+colors.forEach(([name,color],i)=>{
+ const b=document.createElement('button');b.className='swatch';b.title=name;
+ b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(i===0));
+ b.style.setProperty('--c',color);
+ b.onclick=()=>{
+  paint.color.set(color);paint.metalness=i===2?.44:.68;
+  $('colorName').textContent=name;
+  for(const n of $('swatches').children)n.setAttribute('aria-pressed',String(n===b));
+ };
+ $('swatches').appendChild(b);
+});
+let lightsOn=true,open=false,doorProgress=0,driverMode=false,auto=false;
+const setPressed=(id,state)=>$(id).setAttribute('aria-pressed',String(state));
+$('lights').onclick=()=>{
+ lightsOn=!lightsOn;setPressed('lights',lightsOn);
+ led.emissiveIntensity=lightsOn?3.6:0;led.color.set(lightsOn?0xe0f8ff:0x687882);
+ tail.emissiveIntensity=lightsOn?2.8:0;tail.color.set(lightsOn?0xb51619:0x500b12);
+ amber.emissiveIntensity=lightsOn?.7:0;
+ lampPools.forEach(o=>o.visible=lightsOn);
+};
+$('doors').onclick=()=>{open=!open;setPressed('doors',open)};
+function setAuto(value){
+ auto=value;controls.autoRotate=auto;setPressed('rotate',auto);
+}
+$('rotate').onclick=()=>{if(!driverMode)setAuto(!auto)};
+controls.addEventListener('start',()=>{if(auto)setAuto(false)});
+
+const initialDirection=V(5.25,2.48,6.8).normalize();
+const initialTarget=V(0,.636,0);
+let yaw=0,pitch=-.105,driverFov=77;
+let defaultDistance=7.7;
+function computeDistance(){
+ const aspect=camera.aspect;
+ const vf=33*PI/180;
+ const hf=2*Math.atan(Math.tan(vf/2)*aspect);
+ return Math.max(5.35,2.62/Math.tan(hf/2)+.74,1.53/Math.tan(vf/2)+.86);
+}
+function exteriorReset(){
+ driverMode=false;setAuto(false);controls.enabled=true;
+ $('rotate').disabled=false;
+ setPressed('driver',false);
+ $('viewBadge').textContent='Exterior';
+ $('hint').innerHTML='Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom';
+ camera.fov=33;camera.near=.025;camera.updateProjectionMatrix();
+ controls.enableDamping=false;
+ controls.target.copy(initialTarget);
+ camera.position.copy(initialDirection).multiplyScalar(defaultDistance).add(initialTarget);
+ camera.up.set(0,1,0);controls.update();
+ controls.enableDamping=true;
+}
+function updateDriver(){
+ camera.position.set(.391,1.097,-.362);
+ const f=V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ camera.up.set(0,1,0);camera.lookAt(camera.position.clone().add(f));
+ camera.fov=driverFov;camera.updateProjectionMatrix();
+}
+function enterDriver(){
+ driverMode=true;setAuto(false);controls.enabled=false;
+ $('rotate').disabled=true;setPressed('driver',true);
+ $('viewBadge').textContent='Cockpit';
+ $('hint').innerHTML='Drag to look around &nbsp; · &nbsp; Scroll or pinch to zoom';
+ yaw=0;pitch=-.105;driverFov=camera.aspect<.85?88:77;updateDriver();
+}
+$('driver').onclick=()=>driverMode?exteriorReset():enterDriver();
+$('reset').onclick=exteriorReset;
+const pointers=new Map();
+let pinchLength=0;
+const canvas=renderer.domElement;
+canvas.addEventListener('pointerdown',e=>{
+ if(!driverMode)return;
+ canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2){const [a,b]=[...pointers.values()];pinchLength=Math.hypot(a.x-b.x,a.y-b.y)}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!driverMode||!pointers.has(e.pointerId))return;
+ const old=pointers.get(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){
+  yaw+=(e.clientX-old.x)*.0042;
+  pitch=clamp(pitch+(e.clientY-old.y)*.0042,-1.3,1.15);
+ }else if(pointers.size===2){
+  const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
+  driverFov=clamp(driverFov+(pinchLength-d)*.19,45,105);pinchLength=d;
+ }
+ updateDriver();
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>pointers.delete(e.pointerId));
+canvas.addEventListener('wheel',e=>{
+ if(!driverMode)return;e.preventDefault();driverFov=clamp(driverFov+e.deltaY*.035,45,105);updateDriver();
+},{passive:false});
+canvas.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Escape','Home'].includes(e.key))return;
+ e.preventDefault();
+ if(e.key==='Home'||e.key==='Escape'){exteriorReset();return}
+ const dx=(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0);
+ const dy=(e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0);
+ const dz=e.key==='-'?1:(e.key==='+'||e.key==='=')?-1:0;
+ if(driverMode){
+  yaw-=dx*.1;pitch=clamp(pitch+dy*.08,-1.3,1.15);driverFov=clamp(driverFov+dz*4,45,105);updateDriver();
+ }else{
+  setAuto(false);
+  const spherical=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  spherical.theta+=dx*.1;spherical.phi=clamp(spherical.phi-dy*.08,.12,PI*.489);
+  spherical.radius=clamp(spherical.radius*(1+dz*.08),controls.minDistance,controls.maxDistance);
+  camera.position.setFromSpherical(spherical).add(controls.target);controls.update();
+ }
+});
+let firstResize=true;
+function resize(){
+ const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+ const previous=defaultDistance;
+ renderer.setSize(w,h,false);camera.aspect=w/h;
+ defaultDistance=computeDistance();
+ controls.minDistance=2.8;
+ controls.maxDistance=Math.max(14,defaultDistance*1.8);
+ if(firstResize){firstResize=false;exteriorReset()}
+ else if(!driverMode){
+  const offset=camera.position.clone().sub(controls.target);
+  camera.position.copy(controls.target).add(offset.multiplyScalar(defaultDistance/previous));controls.update();
+ }else updateDriver();
+ camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+let last=performance.now(),started=false;
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ const before=doorProgress;
+ doorProgress=clamp(doorProgress+(open?1:-1)*dt*1.13);
+ if(before!==doorProgress){
+  const q=smooth(doorProgress);
+  for(const d of doors)d.pivot.rotation.y=-d.s*q*1.095;
+ }
+ if(!driverMode)controls.update(dt);
+ renderer.render(scene,camera);
+ if(!started){
+  started=true;$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),450);
+ }
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
