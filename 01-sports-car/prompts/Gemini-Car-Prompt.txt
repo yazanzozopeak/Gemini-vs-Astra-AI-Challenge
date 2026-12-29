@@ -1,0 +1,19 @@
+Design and build an original, realistic, interactive 3D sports car from text alone.
+
+Return one complete HTML document with inline CSS and JavaScript. Use Three.js version 0.160.1 from jsDelivr as the only external dependency. Any Three.js add-ons must use the same version and CDN. Generate all geometry, materials, and surface details in code. No external or embedded asset files, premade car meshes, images, fonts, textures, audio, logos, or brand replicas.
+
+Invent your own silhouette, proportions, lighting signature, cabin and visual identity. Aim for a believable premium sports car. Pay attention to curved body panels, wheel fitment, rims, tires, glazing, seams and contrasting materials. Light the car in a studio setting with a floor and convincing shadows. Start with the entire car visible in a front three-quarter view.
+
+Requirements
+- Build genuine 3D geometry that can be examined from every side.
+- Support mouse and touch orbit, zoom and a switch for automatic rotation.
+- Offer at least five distinct paint colors. Recolor body panels including the doors while preserving glass, tires, lights and cabin materials.
+- Let the user switch the headlights and taillights on and off with a visible change at both ends.
+- Animate both doors opening and closing around plausible hinges. Keep the cabin visible through open doors and windows.
+- Model seats, steering wheel, dashboard with gauges, center console and floor.
+- Provide a driver's view button and a reset to the original exterior view.
+- Keep every control labeled, functional and accessible on desktop and portrait mobile screens. Avoid controls covering the car.
+
+The file must run in a modern WebGL browser served over static HTTP, with internet access only for the specified library. No build step, backend, API key or additional local files. Avoid console errors.
+
+Return raw HTML only, beginning with <!DOCTYPE html> and ending with </html>. No Markdown fences, explanation or plan.
